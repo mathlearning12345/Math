@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operations with Integers</title>
+<style>
+:root{--accent:#4a7fe8;--accent-hover:#3a6fd8;--accent-soft:#eef3fd;--bg:#f8f8f6;--card:#fff;--border:#e4e4e0;--text:#1a1a1a;--muted:#888;--good:#1f9d55;--good-soft:#e8f6ee;--bad:#d64545;--bad-soft:#fdecec;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+header{background:#fff;border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;gap:.5rem;font-size:.9rem;}
+header a{text-decoration:none;color:#999;}header a:hover{color:var(--accent);}
+header .sep{color:#ddd;}header .current{font-weight:600;}
+main{max-width:760px;margin:0 auto;padding:2rem 1.25rem 3rem;}
+h1{font-size:1.7rem;letter-spacing:-.02em;margin-bottom:.3rem;}
+.sub{color:var(--muted);font-size:.92rem;margin-bottom:1.4rem;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin-bottom:1.2rem;}
+.set-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.4rem 0;}
+.set-row+.set-row{border-top:1px solid #f0f0ec;}
+.set-label{width:110px;flex:none;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#aaa;}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;}
+.chip{font:inherit;font-size:.9rem;font-weight:600;padding:.4rem .9rem;border-radius:99px;border:1.5px solid var(--border);background:#fff;color:#555;cursor:pointer;}
+.chip:hover{border-color:var(--accent);}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #9db9f3;outline-offset:2px;}
+.stats{display:flex;gap:1.5rem;flex-wrap:wrap;margin-bottom:.8rem;font-size:.85rem;color:var(--muted);}
+.stats b{color:var(--text);font-size:1.05rem;}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.6rem 1.4rem;text-align:center;}
+.q-prompt{font-size:.9rem;color:var(--muted);margin-bottom:1rem;}
+.horiz{font-family:Consolas,'Courier New',monospace;font-size:2.4rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:.5rem;flex-wrap:wrap;}
+.vert{display:inline-block;font-family:Consolas,'Courier New',monospace;font-size:2.6rem;font-weight:600;text-align:right;}
+.vert .vrow{display:flex;justify-content:flex-end;align-items:baseline;gap:.4rem;white-space:pre;}
+.vert .vop{width:1.2ch;text-align:center;color:var(--accent);}
+.vert .vnum{min-width:5.2ch;text-align:right;}
+.vert .vline{border-top:3px solid var(--text);margin:.2rem 0 .5rem;}
+.ans-row{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:1rem;}
+.vert-ans{justify-content:flex-end;margin-top:0;}
+input.ans{font:inherit;font-family:Consolas,'Courier New',monospace;font-size:2rem;font-weight:600;width:7ch;text-align:right;padding:.2rem .5rem;border:2px solid var(--border);border-radius:9px;background:#fff;color:var(--text);}
+input.ans:focus{border-color:var(--accent);}
+input.ans.good{border-color:var(--good);background:var(--good-soft);}
+input.ans.bad{border-color:var(--bad);background:var(--bad-soft);}
+.btn{font:inherit;font-size:.95rem;font-weight:600;padding:.55rem 1.2rem;border-radius:9px;border:none;background:var(--accent);color:#fff;cursor:pointer;}
+.btn:hover{background:var(--accent-hover);}
+.btn.ghost{background:#fff;color:#555;border:1.5px solid var(--border);}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn[disabled]{opacity:.45;cursor:default;}
+.minus-btn{font-size:1.4rem;line-height:1;padding:.45rem .9rem;}
+.actions{display:flex;gap:.6rem;justify-content:center;margin-top:1.1rem;}
+.fb{margin-top:1.1rem;border-radius:10px;padding:.8rem 1rem;text-align:left;font-size:.98rem;}
+.fb.good{background:var(--good-soft);color:#14683a;}
+.fb.bad{background:var(--bad-soft);color:#8f2a2a;}
+.fb b{font-weight:700;}
+.steps{margin:.6rem 0 0 1.2rem;color:#333;line-height:1.55;font-size:.95rem;}
+.steps li{margin-bottom:.15rem;}
+.steps .mono{font-family:Consolas,'Courier New',monospace;}
+.rules{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:1.2rem;}
+.rules summary{cursor:pointer;padding:.8rem 1.1rem;font-weight:600;font-size:.95rem;color:var(--accent);}
+.rules .rbody{padding:0 1.1rem 1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.6rem;}
+.rules .ex{background:var(--accent-soft);border-radius:9px;padding:.6rem .8rem;font-size:.9rem;line-height:1.5;}
+.rules .ex b{font-family:Consolas,'Courier New',monospace;font-size:1rem;}
+.rules .ex span{display:block;color:#555;font-size:.82rem;}
+.hint{font-size:.78rem;color:var(--muted);margin-top:.9rem;}
+.nl{width:100%;max-width:760px;display:block;margin:1rem auto 0;}
+.nl-wrap{margin-top:.6rem;}
+.fb .nl-wrap{background:#fff;border-radius:8px;padding:.3rem;}
+@media(max-width:560px){header{padding:0 1rem;}.set-label{width:100%;}.horiz{font-size:1.9rem;}.vert{font-size:2.1rem;}}
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">Maths Applets</a><span class="sep">›</span>
+  <a href="number.html">Number</a><span class="sep">›</span>
+  <span class="current">Operations with Integers</span>
+</header>
+<main>
+  <h1>Operations with Positive and Negative Numbers</h1>
+  <p class="sub">Add, subtract, multiply and divide. Change the settings at any time and a new question appears straight away.</p>
+
+  <div class="panel" id="settings">
+    <div class="set-row"><span class="set-label">Operation</span>
+      <div class="chips" data-group="ops">
+        <button class="chip" data-v="add">Adding +</button>
+        <button class="chip" data-v="sub">Subtracting &minus;</button>
+        <button class="chip" data-v="mul">Multiplying &times;</button>
+        <button class="chip" data-v="div">Dividing &divide;</button>
+      </div></div>
+    <div class="set-row"><span class="set-label">Numbers</span>
+      <div class="chips" data-group="signs">
+        <button class="chip" data-v="pos">Positive only</button>
+        <button class="chip" data-v="neg">Positive and negative</button>
+      </div></div>
+    <div class="set-row"><span class="set-label">How many numbers</span>
+      <div class="chips" data-group="terms">
+        <button class="chip" data-v="2">2 numbers</button>
+        <button class="chip" data-v="3">3 numbers</button>
+        <button class="chip" data-v="4">4 numbers</button>
+      </div></div>
+    <div class="set-row"><span class="set-label">Number line</span>
+      <div class="chips" data-group="line">
+        <button class="chip" data-v="show">Show</button>
+        <button class="chip" data-v="hide">Hide</button>
+      </div></div>
+  </div>
+
+  <details class="rules">
+    <summary>Quick rules with examples</summary>
+    <div class="rbody">
+      <div class="ex"><b>7 &minus; (&minus;5) = 7 + 5 = 12</b><span>Subtracting a negative is the same as adding the positive.</span></div>
+      <div class="ex"><b>7 + (&minus;5) = 7 &minus; 5 = 2</b><span>Adding a negative is the same as subtracting.</span></div>
+      <div class="ex"><b>&minus;3 &minus; 4 = &minus;7</b><span>Move 4 more to the left on the number line.</span></div>
+      <div class="ex"><b>&minus;3 &minus; (&minus;4) = &minus;3 + 4 = 1</b><span>Subtracting &minus;4 moves 4 to the right.</span></div>
+      <div class="ex"><b>&minus;3 &times; (&minus;4) = 12</b><span>Same signs give a positive answer.</span></div>
+      <div class="ex"><b>&minus;12 &divide; 4 = &minus;3</b><span>Different signs give a negative answer.</span></div>
+    </div>
+  </details>
+
+  <div class="stats">
+    <span>Score <b id="st-score">0</b></span>
+    <span>Answered <b id="st-total">0</b></span>
+    <span>Accuracy <b id="st-acc">&ndash;</b></span>
+    <span>Streak <b id="st-streak">0</b></span>
+    <span>Best streak <b id="st-best">0</b></span>
+  </div>
+
+  <div class="q-card">
+    <div class="q-prompt" id="q-prompt"></div>
+    <div id="q-body"></div>
+    <div id="nl-holder"></div>
+    <div class="actions">
+      <button class="btn ghost minus-btn" id="minus-btn" type="button" aria-label="Toggle negative sign" title="Toggle negative sign">&plusmn;</button>
+      <button class="btn" id="check-btn" type="button">Check</button>
+      <button class="btn ghost" id="next-btn" type="button">Skip</button>
+    </div>
+    <div id="fb"></div>
+    <p class="hint">Type your answer and press Enter. For a negative answer, type a minus sign first (or press &plusmn;). Numbers are small, from 1 to 12 (multiplying and dividing use 2 to 12, so a division can start from a number up to 144). With 3 or 4 numbers each question uses either add/subtract or multiply/divide, never both, and is worked from left to right.</p>
+  </div>
+</main>
+<script>
+const MINUS = '−';
+const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const choice = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const sg = (n) => (n < 0 ? MINUS + (-n) : String(n));
+const SYM = { add: '+', sub: MINUS, mul: '×', div: '÷' };
+
+const settings = { ops: ['add', 'sub'], signs: ['pos'], terms: ['2'], line: ['show'] };
+const SINGLE = { signs: true, line: true };
+
+// ============================ question logic ============================
+function poolAS() { return randInt(1, 12); }   // small numbers, up to 12
+function poolMD() { return randInt(2, 12); }
+const sgnRand = (neg) => (neg && Math.random() < 0.5 ? -1 : 1);
+
+function genAddSub(cfg, n) {
+  const neg = cfg.signs[0] === 'neg', opsAS = cfg.ops.filter(o => o === 'add' || o === 'sub');
+  for (let g = 0; g < 800; g++) {
+    const operands = [], opsSeq = [];
+    for (let i = 0; i < n; i++) operands.push(sgnRand(neg) * poolAS(cfg));
+    for (let i = 1; i < n; i++) opsSeq.push(choice(opsAS));
+    if (neg && !operands.some(v => v < 0)) continue;
+    const runs = [operands[0]]; let ok = true;
+    for (let i = 1; i < n; i++) {
+      const r = runs[i - 1] + (opsSeq[i - 1] === 'add' ? operands[i] : -operands[i]);
+      if ((!neg && r < 0) || Math.abs(r) > 150) { ok = false; break; }
+      runs.push(r);
+    }
+    if (!ok) continue;
+    return { fam: 'as', operands, opsSeq, runs, answer: runs[n - 1] };
+  }
+  return { fam: 'as', operands: [3, 2], opsSeq: ['add'], runs: [3, 5], answer: 5 };
+}
+
+function genMulDiv(cfg, n) {
+  const neg = cfg.signs[0] === 'neg', opsMD = cfg.ops.filter(o => o === 'mul' || o === 'div');
+  for (let g = 0; g < 1500; g++) {
+    const seq = []; for (let i = 1; i < n; i++) seq.push(choice(opsMD));
+    const operands = [], runs = []; let ok = true;
+    // first operand
+    if (seq[0] === 'div') {
+      const d = poolMD(cfg), q = poolMD(cfg);
+      operands.push(sgnRand(neg) * d * q); runs.push(operands[0]);
+    } else { operands.push(sgnRand(neg) * poolMD(cfg)); runs.push(operands[0]); }
+    for (let i = 1; i < n && ok; i++) {
+      const r = runs[i - 1];
+      if (seq[i - 1] === 'mul') { const o = sgnRand(neg) * poolMD(cfg); operands.push(o); runs.push(r * o); }
+      else {
+        // find divisor among the allowed pool dividing |r|
+        const cands = []; const allowed = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+        allowed.forEach(v => { if (Math.abs(r) % v === 0) cands.push(v); });
+        if (!cands.length) { ok = false; break; }
+        const o = sgnRand(neg) * choice(cands); operands.push(o); runs.push(r / o);
+      }
+    }
+    if (!ok) continue;
+    if (neg && !operands.some(v => v < 0)) continue;
+    if (runs.some(v => Math.abs(v) > 500) || runs.some(v => v === 0)) continue;
+    if (n > 2 && Math.abs(operands[0]) > 150 && seq[0] !== 'div') continue;
+    return { fam: 'md', operands, opsSeq: seq, runs, answer: runs[n - 1] };
+  }
+  return { fam: 'md', operands: [6, 3], opsSeq: ['mul'], runs: [6, 18], answer: 18 };
+}
+
+function generateQuestion(cfg) {
+  const fams = []; if (cfg.ops.includes('add') || cfg.ops.includes('sub')) fams.push('as'); if (cfg.ops.includes('mul') || cfg.ops.includes('div')) fams.push('md');
+  const fam = choice(fams), n = Number(choice(cfg.terms));
+  return fam === 'as' ? genAddSub(cfg, n) : genMulDiv(cfg, n);
+}
+
+// ---- display ----
+function exprHtml(q) {
+  let s = `<span>${sg(q.operands[0])}</span>`;
+  for (let i = 1; i < q.operands.length; i++) {
+    const o = q.operands[i];
+    s += `<span class="opsym">${SYM[q.opsSeq[i - 1]]}</span><span>${o < 0 ? `(${sg(o)})` : o}</span>`;
+  }
+  return s + '<span>=</span><span id="ans-slot"></span>';
+}
+const exprText = (q) => q.operands.map((o, i) => (i ? ` ${SYM[q.opsSeq[i - 1]]} ` : '') + (i && o < 0 ? `(${sg(o)})` : sg(o))).join('');
+
+// ---- number line ----
+function numberLineSvg(q, reveal) {
+  const runs = q.runs;
+  const lo = Math.min(0, ...runs), hi = Math.max(0, ...runs);
+  const pad = Math.max(2, Math.ceil((hi - lo) * 0.08));
+  const steps = [1, 2, 5, 10, 20, 50]; let step = 1;
+  for (const st of steps) { step = st; if ((hi - lo + 2 * pad) / st <= 22) break; }
+  const min = Math.floor((lo - pad) / step) * step, max = Math.ceil((hi + pad) / step) * step;
+  const W = 900, LM = 40, pw = W - 2 * LM, n = runs.length - 1;
+  const arcH = (i) => 46 + 34 * (i % 3);
+  const topSpace = 40 + 34 * Math.min(2, Math.max(0, n - 1)) + 46;
+  const y0 = topSpace + 20, H = y0 + 90;
+  const X = (v) => LM + pw * (v - min) / (max - min);
+  let s = `<svg class="nl" viewBox="0 0 ${W} ${H}" role="img" aria-label="Number line" data-nl="${runs.join(',')}" style="font-family:'Segoe UI',system-ui,sans-serif">`;
+  s += `<defs><marker id="arR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a7fe8"/></marker><marker id="arL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e8884a"/></marker></defs>`;
+  s += `<line x1="${LM - 14}" y1="${y0}" x2="${W - LM + 14}" y2="${y0}" stroke="currentColor" stroke-width="3"/>`;
+  for (let v = min; v <= max; v += step) {
+    const x = X(v), big = v === 0;
+    s += `<line x1="${x}" y1="${y0 - (big ? 12 : 8)}" x2="${x}" y2="${y0 + (big ? 12 : 8)}" stroke="currentColor" stroke-width="${big ? 3 : 2}"/>`;
+    s += `<text x="${x}" y="${y0 + 36}" text-anchor="middle" font-size="19" ${big ? 'font-weight="700"' : ''} fill="currentColor">${sg(v)}</text>`;
+  }
+  for (let i = 0; i < n; i++) {
+    const a = runs[i], b = runs[i + 1], d = b - a, right = d >= 0, h = arcH(i);
+    const x1 = X(a), x2 = X(b), xm = (x1 + x2) / 2;
+    s += `<path d="M${x1},${y0 - 6} Q${xm},${y0 - 6 - 2 * h} ${x2},${y0 - 6}" fill="none" stroke="${right ? '#4a7fe8' : '#e8884a'}" stroke-width="4" marker-end="url(#${right ? 'arR' : 'arL'})"/>`;
+    s += `<text x="${xm}" y="${y0 - 6 - h - 8}" text-anchor="middle" font-size="22" font-weight="700" fill="${right ? '#2f63c9' : '#c4631f'}">${right ? '+' : MINUS}${Math.abs(d)}</text>`;
+  }
+  s += `<circle cx="${X(runs[0])}" cy="${y0}" r="9" fill="#333"/><text x="${X(runs[0])}" y="${y0 + 66}" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">start</text>`;
+  if (reveal) s += `<circle cx="${X(runs[n])}" cy="${y0}" r="9" fill="#1f9d55"/><text x="${X(runs[n])}" y="${y0 + 66}" text-anchor="middle" font-size="19" font-weight="700" fill="#1f9d55">${n ? 'end' : 'start'}</text>`;
+  return s + '</svg>';
+}
+
+// ---- worked steps ----
+function buildSteps(q) {
+  const st = [], R = q.runs;
+  st.push(`The question is <span class="mono">${exprText(q)}</span>. Work from left to right.`);
+  if (q.fam === 'as') {
+    st.push(`Start at ${sg(R[0])} on the number line.`);
+    for (let i = 1; i < q.operands.length; i++) {
+      const o = q.operands[i], op = q.opsSeq[i - 1], p = R[i - 1], r = R[i], oa = Math.abs(o);
+      let t;
+      if (op === 'add' && o >= 0) t = `Adding ${o} moves right: ${sg(p)} + ${o} = ${sg(r)}.`;
+      else if (op === 'add') t = `Adding a negative moves left: ${sg(p)} + (${sg(o)}) is the same as ${sg(p)} ${MINUS} ${oa} = ${sg(r)}.`;
+      else if (o >= 0) t = `Subtracting ${o} moves left: ${sg(p)} ${MINUS} ${o} = ${sg(r)}.`;
+      else t = `Subtracting a negative is the same as adding the positive, so move right: ${sg(p)} ${MINUS} (${sg(o)}) = ${sg(p)} + ${oa} = ${sg(r)}.`;
+      st.push(t);
+    }
+  } else {
+    for (let i = 1; i < q.operands.length; i++) {
+      const o = q.operands[i], op = q.opsSeq[i - 1], p = R[i - 1], r = R[i];
+      const pa = Math.abs(p), oa = Math.abs(o), ra = Math.abs(r);
+      const same = (p < 0) === (o < 0);
+      const sgnTxt = (p < 0 || o < 0) ? (same ? 'Both numbers have the same sign, so the answer is positive.' : 'The signs are different, so the answer is negative.') : '';
+      const mag = op === 'mul' ? `${pa} ${SYM.mul} ${oa} = ${ra}` : `${pa} ${SYM.div} ${oa} = ${ra} (because ${oa} ${SYM.mul} ${ra} = ${pa})`;
+      st.push(`${sg(p)} ${SYM[op]} ${o < 0 ? `(${sg(o)})` : o}: work out the sizes first, ${mag}. ${sgnTxt} So the result is ${sg(r)}.`.replace('  ', ' '));
+    }
+  }
+  st.push(`<b>Answer: ${sg(q.answer)}</b>`);
+  return st;
+}
+
+// ============================ UI ============================
+let cur = null, answered = false, advTimer = null;
+const stats = { score: 0, total: 0, streak: 0, best: 0 };
+const $ = (id) => document.getElementById(id);
+
+function renderSettings() {
+  document.querySelectorAll('.chips').forEach(g => {
+    const k = g.dataset.group;
+    g.querySelectorAll('.chip').forEach(c => { const on = settings[k].includes(c.dataset.v); c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); });
+  });
+}
+document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const k = g.dataset.group, v = c.dataset.v;
+  if (SINGLE[k]) settings[k] = [v];
+  else {
+    const i = settings[k].indexOf(v);
+    if (i >= 0) { if (settings[k].length > 1) settings[k].splice(i, 1); }
+    else settings[k].push(v);
+  }
+  renderSettings(); nextQuestion();
+}));
+
+function nextQuestion() {
+  clearTimeout(advTimer);
+  cur = generateQuestion(settings); answered = false; window.currentQ = cur;
+  $('q-prompt').textContent = 'Work out the answer.';
+  $('q-body').innerHTML = `<div class="horiz" id="expr">${exprHtml(cur)}</div>`;
+  $('nl-holder').innerHTML = (cur.fam === 'as' && settings.line[0] === 'show') ? `<div class="nl-wrap">${numberLineSvg(cur, false)}</div>` : '';
+  const inp = document.createElement('input');
+  inp.className = 'ans'; inp.id = 'ans'; inp.type = 'text'; inp.autocomplete = 'off'; inp.autocapitalize = 'off'; inp.spellcheck = false;
+  inp.setAttribute('aria-label', 'Your answer');
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); answered ? nextQuestion() : check(); } });
+  $('ans-slot').appendChild(inp);
+  $('fb').innerHTML = ''; $('check-btn').disabled = false; $('next-btn').textContent = 'Skip';
+  inp.focus();
+}
+
+function parseAns(s) {
+  const t = String(s).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '');
+  return /^[+-]?\d+$/.test(t) ? parseInt(t, 10) : null;
+}
+
+function check() {
+  if (answered) return;
+  const inp = $('ans'), v = parseAns(inp.value);
+  if (v === null) { $('fb').innerHTML = `<div class="fb bad">Type a whole number as your answer.</div>`; inp.focus(); return; }
+  answered = true; stats.total++;
+  $('check-btn').disabled = true; $('next-btn').textContent = 'Next';
+  inp.readOnly = true;
+  if (cur.fam === 'as' && settings.line[0] === 'show') $('nl-holder').innerHTML = `<div class="nl-wrap">${numberLineSvg(cur, true)}</div>`;
+  if (v === cur.answer) {
+    stats.score++; stats.streak++; stats.best = Math.max(stats.best, stats.streak);
+    inp.classList.add('good');
+    $('fb').innerHTML = `<div class="fb good"><b>Correct!</b> ${sg(cur.answer)}</div>`;
+    advTimer = setTimeout(nextQuestion, 800);
+  } else {
+    stats.streak = 0; inp.classList.add('bad');
+    const nl = (cur.fam === 'as' && settings.line[0] === 'hide') ? `<div class="nl-wrap">${numberLineSvg(cur, true)}</div>` : '';
+    $('fb').innerHTML = `<div class="fb bad"><b>Not quite.</b> You answered ${sg(v)}. The answer is <b>${sg(cur.answer)}</b>.<ol class="steps">${buildSteps(cur).map(s => `<li>${s}</li>`).join('')}</ol>${nl}</div>`;
+  }
+  renderStats();
+}
+
+function renderStats() {
+  $('st-score').textContent = stats.score; $('st-total').textContent = stats.total;
+  $('st-acc').textContent = stats.total ? Math.round(100 * stats.score / stats.total) + '%' : '–';
+  $('st-streak').textContent = stats.streak; $('st-best').textContent = stats.best;
+}
+
+$('check-btn').addEventListener('click', check);
+$('next-btn').addEventListener('click', nextQuestion);
+$('minus-btn').addEventListener('click', () => {
+  const i = $('ans'); if (!i || i.readOnly) return;
+  i.value = /^[-−]/.test(i.value) ? i.value.replace(/^[-−]/, '') : '-' + i.value;
+  i.focus();
+});
+renderSettings(); renderStats(); nextQuestion();
+</script>
+</body>
+</html>
