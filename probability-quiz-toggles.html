@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Probability Essentials Quiz</title>
+<style>
+:root{
+  --bg:#f7f6fa;--card:#ffffff;--card2:#f7f5fb;--border:#e4e1ec;
+  --accent:#6d5ef5;--accent-hover:#5a4bdc;--accent-soft:#efecfd;
+  --green:#2e9e5e;--green-bg:#edfaf3;--green-border:#a8e4c0;
+  --red:#d94f4f;--red-bg:#fdf0f0;--red-border:#f0b0b0;
+  --text:#1c1a22;--muted:#8a8594;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+  min-height:100vh;display:flex;justify-content:center;padding:16px 12px 60px;}
+.app{width:100%;max-width:640px;}
+.hidden{display:none !important;}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:14px 0 12px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.hdr h1{font-size:1.05rem;font-weight:700;letter-spacing:-0.01em;}
+.stats{display:flex;gap:10px;font-size:0.78rem;color:var(--muted);}
+.stat strong{color:var(--text);font-weight:700;}
+
+/* ── SETUP WIZARD ─────────────────────────── */
+.wiz-dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px;}
+.wiz-dot{width:7px;height:7px;border-radius:50%;background:#e4e1ec;transition:background .15s;}
+.wiz-dot.done{background:var(--accent);}
+.wiz-dot.current{background:var(--accent);width:18px;border-radius:4px;}
+.wiz-crumb{font-size:.72rem;color:var(--muted);text-align:center;margin-bottom:18px;line-height:1.5;min-height:1.1em;}
+.setup-sec{margin-bottom:20px;}
+.setup-label{font-size:.72rem;font-weight:700;color:#999;letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+.step-num{display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;background:#ece9f3;color:#7a7488;
+  font-size:.68rem;font-weight:700;letter-spacing:0;}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.opt-grid.single{grid-template-columns:1fr;}
+.opt-card{background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:11px 12px;cursor:pointer;transition:border-color .12s,background .12s;user-select:none;
+  position:relative;}
+.opt-card:hover{border-color:#cfc9df;}
+.opt-card.sel{border-color:var(--accent);background:var(--accent-soft);}
+.opt-badge{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:.7rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.opt-title{font-size:.85rem;font-weight:700;margin-bottom:2px;}
+.opt-card.sel .opt-title{color:var(--accent-hover);}
+
+.tog-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;user-select:none;}
+.tog-row.on{border-color:var(--accent);background:var(--accent-soft);}
+.tog-num{width:1.4em;font-weight:800;color:var(--accent);font-size:.9rem;text-align:right;flex:none;}
+.tog-text{flex:1;min-width:0;}
+.tog-switch{flex:none;width:40px;height:24px;border-radius:12px;background:#cfc9df;position:relative;transition:background .15s;}
+.tog-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s;}
+.tog-row.on .tog-switch{background:var(--accent);}
+.tog-row.on .tog-knob{transform:translateX(16px);}
+.opt-num{color:var(--accent);font-weight:800;}
+.opt-desc{font-size:.72rem;color:var(--muted);line-height:1.35;}
+.setup-note{font-size:.75rem;color:var(--muted);font-style:italic;margin-top:6px;min-height:1px;}
+.wiz-foot{display:flex;flex-direction:column;gap:10px;}
+.wiz-nav-row{display:flex;gap:8px;align-items:center;}
+.back-btn{background:none;border:1px solid var(--border);border-radius:10px;color:var(--muted);
+  font-size:.85rem;font-weight:700;padding:12px 16px;cursor:pointer;}
+.back-btn:hover{border-color:#cfc9df;color:var(--text);}
+.continue-btn{flex:1;background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:12px;font-size:.9rem;font-weight:700;cursor:pointer;}
+.continue-btn:hover{background:var(--accent-hover);}
+.continue-btn:disabled{background:#cfc9df;cursor:default;}
+.wiz-review{margin-bottom:4px;}
+.review-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+.review-row:last-child{border-bottom:none;}
+.review-row .rlabel{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.review-row .rvalue{font-weight:700;text-align:right;}
+.start-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:14px;font-size:.95rem;font-weight:700;cursor:pointer;}
+.start-btn:hover{background:var(--accent-hover);}
+
+/* ── QUIZ SCREEN ──────────────────────────── */
+.quiz-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.quiz-bar-btns{display:flex;gap:6px;}
+.setup-summary{font-size:.72rem;color:var(--muted);line-height:1.4;}
+.change-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);
+  font-size:.72rem;font-weight:700;padding:6px 10px;cursor:pointer;white-space:nowrap;}
+.change-btn:hover{border-color:#cfc9df;color:var(--text);}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 16px;margin-bottom:14px;}
+.topic-label{font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:.05em;
+  text-transform:uppercase;margin-bottom:10px;}
+.context-wrap{background:var(--card2);border-left:3px solid var(--accent);border-radius:6px;
+  padding:10px 12px;margin-bottom:10px;font-size:.85rem;line-height:1.5;color:var(--text);}
+.formula-wrap{font-size:.88rem;font-weight:700;margin-bottom:10px;text-align:center;}
+.prompt{font-size:.95rem;font-weight:600;text-align:center;line-height:1.4;margin-bottom:12px;}
+.expr-display{font-size:1.25rem;font-weight:700;text-align:center;line-height:1.6;
+  font-family:'Consolas',monospace;letter-spacing:.01em;padding:6px 4px;word-break:break-word;}
+.expr-display i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.words-display{font-size:1.05rem;font-weight:600;text-align:center;line-height:1.5;font-style:italic;}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  margin:0 .18em;font-size:.82em;line-height:1.15;position:relative;top:.08em;}
+.frac .fnum{border-bottom:1.6px solid currentColor;padding:0 .3em .1em;}
+.frac .fden{padding:.1em .3em 0;}
+.sqin{border-top:1.6px solid currentColor;padding:1px .15em 0;display:inline-block;}
+
+#answer-area{margin-bottom:14px;}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.choice-btn{background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:13px 8px;font-size:.92rem;font-weight:700;cursor:pointer;text-align:center;
+  font-family:'Consolas',monospace;}
+.choice-btn i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.choice-btn:hover{border-color:#cfc9df;}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.ok{border-color:var(--green-border);background:var(--green-bg);color:var(--green);}
+.choice-btn.bad{border-color:var(--red-border);background:var(--red-bg);color:var(--red);}
+
+.type-row{display:flex;gap:8px;}
+.type-row input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:12px;
+  font-size:1rem;font-family:'Consolas',monospace;}
+.type-row input:focus{outline:none;border-color:var(--accent);}
+.type-hint{font-size:.72rem;color:var(--muted);margin-top:6px;}
+.submit-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:12px 18px;font-size:.9rem;font-weight:700;cursor:pointer;}
+.submit-btn:disabled{background:#cfc9df;cursor:default;}
+
+.feedback{display:none;background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-bottom:14px;}
+.fb-banner{font-size:.95rem;font-weight:700;margin-bottom:6px;}
+.fb-banner.ok{color:var(--green);}
+.fb-banner.err{color:var(--red);}
+.fb-answer{font-size:.9rem;font-weight:600;font-family:'Consolas',monospace;}
+.fb-answer i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.fb-steps{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.fb-steps-title{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.05em;margin-bottom:6px;}
+.fb-steps-list{padding-left:1.2em;}
+.fb-steps-list li{font-size:.84rem;line-height:1.55;margin-bottom:4px;font-family:'Consolas',monospace;}
+.fb-steps-list li i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.fb-steps-list li b{font-weight:700;}
+.next-btn{display:none;width:100%;background:var(--text);color:#fff;border:none;border-radius:10px;
+  padding:14px;font-size:.95rem;font-weight:700;cursor:pointer;}
+.next-btn:hover{opacity:.9;}
+
+/* ── RESULTS SCREEN ───────────────────────── */
+.results-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:22px 18px;text-align:center;}
+.results-title{font-size:1.3rem;font-weight:800;margin-bottom:4px;}
+.results-sub{font-size:.82rem;color:var(--muted);margin-bottom:18px;}
+.results-row{display:flex;justify-content:space-between;align-items:baseline;
+  padding:11px 0;border-bottom:1px solid var(--border);font-size:.9rem;text-align:left;}
+.results-row:last-child{border-bottom:none;}
+.results-btns{display:flex;flex-direction:column;gap:8px;margin-top:18px;}
+.results-btns .start-btn{margin:0;}
+.results-secondary{background:none;border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:.9rem;font-weight:700;padding:13px;cursor:pointer;}
+.results-secondary:hover{border-color:#cfc9df;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <h1>Probability</h1>
+    <div class="stats">
+      <span class="stat hidden" id="stat-timer-wrap">&#9201;&nbsp;<strong id="stat-timer">0:00</strong></span>
+      <span class="stat hidden" id="stat-streak-wrap">&#9733;&nbsp;<strong id="stat-streak">0</strong></span>
+    </div>
+  </div>
+
+  <!-- ===================== SETUP SCREEN ===================== -->
+  <div id="setup-screen">
+    <div class="wiz-dots" id="wiz-dots"></div>
+    <div class="wiz-crumb" id="wiz-crumb"></div>
+
+    <div id="wiz-body"></div>
+
+    <div class="wiz-foot">
+      <div class="wiz-nav-row">
+        <button class="back-btn hidden" id="wiz-back" onclick="stepBack()">&larr; Back</button>
+        <button class="continue-btn hidden" id="wiz-continue" onclick="stepContinue()">Continue &rarr;</button>
+      </div>
+      <div id="review-block" class="hidden">
+        <div class="wiz-review" id="wiz-review"></div>
+        <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== QUIZ SCREEN ===================== -->
+  <div id="quiz-screen" class="hidden">
+    <div class="quiz-bar">
+      <div class="setup-summary" id="setup-summary"></div>
+      <div class="quiz-bar-btns">
+        <button class="change-btn" onclick="goToSetupFromQuiz()">Change</button>
+        <button class="change-btn" onclick="endQuiz(false)">Finish</button>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="topic-label" id="q-topic-label"></div>
+      <div class="context-wrap hidden" id="q-context"></div>
+      <div class="formula-wrap hidden" id="q-formula"></div>
+      <div class="prompt" id="q-prompt"></div>
+      <div class="expr-display hidden" id="q-expr"></div>
+      <div class="words-display hidden" id="q-words"></div>
+    </div>
+
+    <div id="answer-area">
+      <div class="choice-grid hidden" id="choice-grid"></div>
+      <div class="type-row hidden" id="type-row">
+        <input type="text" id="type-input" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="submit-btn" id="type-submit" onclick="submitTyped()">Check</button>
+      </div>
+      <div class="type-hint hidden" id="type-hint">e.g. 5, 3/8, 25%, or B</div>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <div class="fb-banner" id="fb-banner"></div>
+      <div class="fb-answer" id="fb-answer"></div>
+      <div class="fb-steps hidden" id="fb-steps"></div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+  </div>
+
+  <!-- ===================== RESULTS SCREEN ===================== -->
+  <div id="results-screen" class="hidden">
+    <div class="results-card">
+      <div class="results-title" id="results-title">Quiz Complete!</div>
+      <div class="results-sub" id="results-sub"></div>
+      <div class="results-row"><span class="rlabel">Score</span><span class="rvalue" id="res-score"></span></div>
+      <div class="results-row"><span class="rlabel">Best Streak</span><span class="rvalue" id="res-beststreak"></span></div>
+      <div class="results-btns">
+        <button class="start-btn" onclick="restartSameSetup()">Play Again</button>
+        <button class="results-secondary" onclick="goToSetupFromResults()">Change Setup</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =========================================================================
+// PURE LOGIC (expression engine, term builders, topic generators,
+// distractor generation) — tested independently via node before being
+// embedded here. See merged_logic.js / test_*.js in the build workspace.
+// =========================================================================
+</script>
+<script>
+// =========================================================================
+// Probability quiz logic: 8 topics x 4 levels.
+// Every question is built from chosen whole numbers, so the answer, the
+// drawn diagram and the worked steps all come from the same values.
+// Each drawing carries a data-stat attribute holding exactly the data drawn,
+// so tests can recompute the answer independently.
+// =========================================================================
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randChoice(arr) { return arr[randInt(0, arr.length - 1)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const MAX_APP_LEVEL = 3;
+function clampLevel(level) { return Math.max(0, Math.min(MAX_APP_LEVEL, Math.floor(level) || 0)); }
+
+const MINUS = '−', TIMES = '×', DIVS = '÷';
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+const simp = (n, d) => { const g = gcd(n, d) || 1; return [n / g, d / g]; };
+const fr = (n, d) => `${n}/${d}`;                                   // plain text fraction
+const frHtml = (p) => (p[1] === 1 ? String(p[0]) : p[0] === 0 ? '0' : `<span class="frac"><span class="fnum">${p[0]}</span><span class="fden">${p[1]}</span></span>`);
+const statAttr = (o) => JSON.stringify(o).replace(/"/g, '&quot;');
+const isPrime = (n) => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+
+// ---------- distractors ----------
+function numericWrongs(ans, candidates, allowNeg) {
+  const out = [];
+  const ok = (n) => Number.isInteger(n) && (allowNeg || n > 0) && n !== ans && !out.includes(n);
+  shuffle(candidates || []).forEach(n => { if (out.length < 3 && ok(n)) out.push(n); });
+  shuffle([ans + 1, ans - 1, ans + 2, ans - 2, ans * 2, ans + 3, ans - 3, ans + 5, ans + 10]).forEach(n => { if (out.length < 3 && ok(n)) out.push(n); });
+  let extra = ans + 4;
+  while (out.length < 3) { if (ok(extra)) out.push(extra); extra++; }
+  return out;
+}
+
+// ---------- question shells ----------
+function base(label, g) {
+  return { topicLabel: label, promptText: g.prompt, bodyHtml: g.body || '', context: g.context || '', formula: '', steps: g.steps, meta: g.meta || {} };
+}
+function buildNumeric(label, g) {
+  const fmt = g.fmt || String;
+  return Object.assign(base(label, g), {
+    answerKind: 'numeric', correct: { display: fmt(g.answer), checkStr: String(g.answer), numeric: g.answer },
+    distractorsHtml: numericWrongs(g.answer, g.wrong, g.allowNeg).map(fmt),
+  });
+}
+// fraction answer: g.answer = [n, d] (any form); shown in simplest form. g.wrong = list of [n, d]
+function buildFrac(label, g) {
+  const ans = simp(g.answer[0], g.answer[1]), val = ans[0] / ans[1], keyOf = (p) => { const s = simp(p[0], p[1]); return s[0] + '/' + s[1]; };
+  const used = new Set([keyOf(ans)]), out = [];
+  const add = (p) => {
+    if (!p || p.some(x => !Number.isInteger(x)) || p[1] <= 0 || p[0] < 0 || p[0] > p[1]) return;
+    const k = keyOf(p); if (used.has(k) || out.length >= 3) return; used.add(k); out.push(simp(p[0], p[1]));
+  };
+  shuffle(g.wrong || []).forEach(add);
+  const [n, d] = g.answer;
+  shuffle([[d - n, d], [n + 1, d], [n, d + 1], [n - 1, d], [n, d - 1], [1, d], [n, d * 2], [n * 2, d + 1], [d, n]]).forEach(add);
+  for (let k = 2; out.length < 3; k++) add([ans[0] + k, ans[1] + k]);
+  return Object.assign(base(label, g), {
+    answerKind: 'frac', correct: { display: frHtml(ans), checkStr: keyOf(ans), value: val },
+    distractorsHtml: out.map(frHtml),
+  });
+}
+// g.options: array of plain-text strings in A, B, C... order; g.answer: letter. Options are listed in the body.
+function buildChoice(label, g) {
+  const L = 'ABCDE';
+  const optHtml = '<div style="text-align:left;font-weight:600;font-size:.95rem;line-height:1.7;margin-top:8px">' +
+    g.options.map((t, i) => `<div><b>${L[i]}</b>&nbsp; ${t}</div>`).join('') + '</div>';
+  return Object.assign(base(label, Object.assign({}, g, { body: (g.body || '') + optHtml })), {
+    answerKind: 'choice', correct: { display: `${g.answer}`, checkStr: g.answer, values: [g.answer] },
+    fixedChoices: g.options.map((t, i) => ({ html: `${L[i]}`, correct: L[i] === g.answer })), distractorsHtml: [],
+  });
+}
+
+// =========================================================================
+// SVG / HTML drawing
+// =========================================================================
+const FONT = "font-family:'Segoe UI',system-ui,sans-serif";
+const COLS = ['#cdbff7', '#a8e0e0', '#f9d3b4', '#f5bdd6', '#b9d3f8', '#d3e8a6', '#fde8a0', '#d9d9d9'];
+const MARBLE = { red: '#f28b82', blue: '#8ab4f8', green: '#a8dc9c', yellow: '#fdd663', purple: '#d7aefb' };
+function svgOpen(W, H, stat, label) {
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" style="width:100%;max-width:${W}px;display:block;margin:0 auto;${FONT}" data-stat="${statAttr(stat)}">`;
+}
+
+function spinnerSvg(labels) {
+  const W = 420, H = 380, cx = 210, cy = 195, R = 150, n = labels.length;
+  let s = svgOpen(W, H, { type: 'spinner', labels }, 'Spinner');
+  for (let i = 0; i < n; i++) {
+    const a1 = -Math.PI / 2 + 2 * Math.PI * i / n, a2 = -Math.PI / 2 + 2 * Math.PI * (i + 1) / n, mid = (a1 + a2) / 2;
+    s += `<path d="M${cx},${cy} L${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} A${R},${R} 0 0 1 ${cx + R * Math.cos(a2)},${cy + R * Math.sin(a2)} Z" fill="${COLS[i % COLS.length]}" stroke="#fff" stroke-width="4"/>`;
+    s += `<text x="${cx + R * 0.66 * Math.cos(mid)}" y="${cy + R * 0.66 * Math.sin(mid) + 9}" text-anchor="middle" font-size="26" font-weight="700" fill="#1a1a1a">${labels[i]}</text>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#333"/><polygon points="${cx},${cy - R - 6} ${cx - 12},${cy - R - 30} ${cx + 12},${cy - R - 30}" fill="#333"/>`;
+  return s + '</svg>';
+}
+
+function bagSvg(items) {   // items: [{name, count}] drawn as marbles with initials
+  const marbles = []; items.forEach(it => { for (let j = 0; j < it.count; j++) marbles.push(it.name); });
+  const per = 6, rows = Math.ceil(marbles.length / per), W = 460, H = 70 + rows * 62, x0 = 70;
+  let s = svgOpen(W, H, { type: 'bag', items }, 'Bag of marbles');
+  s += `<rect x="30" y="20" width="${W - 60}" height="${H - 40}" rx="22" fill="#f4efe6" stroke="#b9a98a" stroke-width="4"/>`;
+  shuffle(marbles).forEach((nm, i) => {
+    const r = Math.floor(i / per), c = i % per;
+    s += `<circle cx="${x0 + c * 64}" cy="${62 + r * 62}" r="25" fill="${MARBLE[nm]}" stroke="#555" stroke-width="2"/><text x="${x0 + c * 64}" y="${62 + r * 62 + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">${nm[0].toUpperCase()}</text>`;
+  });
+  return s + '</svg>' + `<div style="font-size:.8rem;font-weight:600;margin-top:4px">${items.map(it => `${it.name[0].toUpperCase()} = ${it.name}`).join(', ')}</div>`;
+}
+function bagText(items) {
+  return `<div data-stat="${statAttr({ type: 'bag', items })}" style="font-weight:700;font-size:1.1rem;line-height:1.6">A bag contains ${items.map(it => `${it.count} ${it.name}`).join(', ').replace(/, ([^,]*)$/, ' and $1')} marbles.</div>`;
+}
+function bagBody(items, drawn) { return drawn ? bagSvg(items) : bagText(items); }
+
+function gridHtml(title, rowHdr, colHdr, rows, cols, cells) {
+  const cell = 'border:2px solid #c9c7d6;padding:2px 12px;text-align:center;min-width:2.2em;font-weight:600';
+  const hdr = 'border:2px solid #c9c7d6;padding:2px 12px;text-align:center;background:rgba(108,92,231,0.12);font-weight:700';
+  return `<div data-stat="${statAttr({ type: 'grid', rows, cols, cells })}"><table style="margin:0 auto;border-collapse:collapse"><tr><th style="${hdr}">${title}</th>${cols.map(c => `<th style="${hdr}">${c}</th>`).join('')}</tr>` +
+    rows.map((r, i) => `<tr><th style="${hdr}">${r}</th>${cells[i].map(v => `<td style="${cell}">${v}</td>`).join('')}</tr>`).join('') + '</table></div>';
+}
+
+function vennSvg(names, a, ab, b, out, outShown) {
+  const W = 700, H = 360;
+  let s = svgOpen(W, H, { type: 'venn', names, a, ab, b, out }, 'Venn diagram');
+  s += `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" fill="none" stroke="currentColor" stroke-width="3"/>`;
+  s += `<circle cx="270" cy="200" r="120" fill="#cdbff7" fill-opacity="0.55" stroke="#6c5ce7" stroke-width="4"/><circle cx="430" cy="200" r="120" fill="#a8e0e0" fill-opacity="0.55" stroke="#00a8a8" stroke-width="4"/>`;
+  s += `<text x="215" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor">${names[0]}</text><text x="485" y="46" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor">${names[1]}</text>`;
+  s += `<text x="212" y="212" text-anchor="middle" font-size="34" font-weight="700" fill="#1a1a1a">${a}</text><text x="350" y="212" text-anchor="middle" font-size="34" font-weight="700" fill="#1a1a1a">${ab}</text><text x="488" y="212" text-anchor="middle" font-size="34" font-weight="700" fill="#1a1a1a">${b}</text>`;
+  s += `<text x="${W - 50}" y="${H - 28}" text-anchor="middle" font-size="34" font-weight="700" fill="currentColor">${outShown}</text>`;
+  return s + '</svg>';
+}
+
+// tree diagram. first: [{name, p:[n,d]}], second: [[{name,p}], ...] one list per first branch (or null for a one-stage tree)
+function treeSvg(first, second, hideFirst) {
+  const W = 700, k = first.length, kk = second ? second[0].length : 0;
+  const rowH = 70, leaves = second ? k * kk : k, H = Math.max(240, leaves * rowH + 40);
+  let s = svgOpen(W, H, { type: 'tree', first, second }, 'Tree diagram');
+  const y0 = H / 2, x0 = 30, x1 = 250, x2 = 500;
+  const pt = (p) => (p === '?' ? '?' : p[1] === 1 ? p[0] : `${p[0]}/${p[1]}`);
+  s += `<circle cx="${x0}" cy="${y0}" r="7" fill="currentColor"/>`;
+  first.forEach((f, i) => {
+    const ya = second ? (i * kk + (kk - 1) / 2) * rowH + 20 + rowH / 2 : i * rowH + 20 + rowH / 2 + (H - k * rowH - 40) / 2;
+    s += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${ya}" stroke="currentColor" stroke-width="3"/>`;
+    s += `<text x="${x0 + (x1 - x0) * 0.5}" y="${y0 + (ya - y0) * 0.5 + (i === 0 ? -9 : 26)}" text-anchor="middle" font-size="22" font-weight="700" fill="#6c5ce7">${hideFirst === i ? '?' : pt(f.p)}</text>`;
+    s += `<text x="${x1 + 12}" y="${ya + 8}" font-size="24" font-weight="700" fill="currentColor">${f.name}</text>`;
+    if (second) second[i].forEach((sc, j) => {
+      const yb = (i * kk + j) * rowH + 20 + rowH / 2;
+      s += `<line x1="${x1 + 60}" y1="${ya}" x2="${x2}" y2="${yb}" stroke="currentColor" stroke-width="3"/>`;
+      s += `<text x="${x1 + 60 + (x2 - x1 - 60) * 0.55}" y="${ya + (yb - ya) * 0.55 + (j === 0 ? -9 : 24)}" text-anchor="middle" font-size="22" font-weight="700" fill="#6c5ce7">${pt(sc.p)}</text>`;
+      s += `<text x="${x2 + 12}" y="${yb + 8}" font-size="24" font-weight="700" fill="currentColor">${f.name}${sc.name}</text>`;
+    });
+  });
+  return s + '</svg>';
+}
+
+function freqTableHtml(headX, xs, fs) {
+  const cell = 'border:2px solid #c9c7d6;padding:2px 14px;text-align:center;min-width:2.2em';
+  const hdr = 'border:2px solid #c9c7d6;padding:2px 14px;text-align:center;background:rgba(108,92,231,0.12)';
+  return `<div data-stat="${statAttr({ type: 'freq', xs, fs })}"><table style="margin:0 auto;border-collapse:collapse"><tr><th style="${hdr}">${headX}</th>${xs.map(c => `<td style="${cell}">${c}</td>`).join('')}</tr><tr><th style="${hdr}">Frequency</th>${fs.map(c => `<td style="${cell}">${c}</td>`).join('')}</tr></table></div>`;
+}
+
+// =========================================================================
+// Scenarios: die, coin, numbered spinner, coloured spinner, numbered cards, marbles in a bag.
+// Every scenario is a list of equally likely outcomes (sc.outs), so counting, probability
+// and the drawing all come from the same list. Each carries a data-stat so tests can recompute.
+// =========================================================================
+const NAMED = ['red', 'blue', 'green', 'yellow', 'purple'];
+const DIEWORD = { 6: 'six', 8: 'eight', 10: 'ten', 12: 'twelve' };
+const hid = (stat) => `<span data-stat="${statAttr(stat)}" style="display:none"></span>`;
+
+function cspinnerSvg(names) {          // names: the colour of each equal section
+  const W = 420, H = 380, cx = 210, cy = 195, R = 150, n = names.length;
+  let s = svgOpen(W, H, { type: 'spinner', labels: names }, 'Coloured spinner');
+  for (let i = 0; i < n; i++) {
+    const a1 = -Math.PI / 2 + 2 * Math.PI * i / n, a2 = -Math.PI / 2 + 2 * Math.PI * (i + 1) / n, mid = (a1 + a2) / 2;
+    s += `<path d="M${cx},${cy} L${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} A${R},${R} 0 0 1 ${cx + R * Math.cos(a2)},${cy + R * Math.sin(a2)} Z" fill="${MARBLE[names[i]]}" stroke="#fff" stroke-width="4"/>`;
+    s += `<text x="${cx + R * 0.64 * Math.cos(mid)}" y="${cy + R * 0.64 * Math.sin(mid) + 7}" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1a1a">${names[i]}</text>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="9" fill="#333"/><polygon points="${cx},${cy - R - 6} ${cx - 12},${cy - R - 30} ${cx + 12},${cy - R - 30}" fill="#333"/>`;
+  return s + '</svg>';
+}
+
+// number events by tier: 0 = even/odd/greater/less, 1 = + multiples, 2 = + prime/square/factor
+function numEvents(max, tier) {
+  const gk = randInt(2, max - 2), lk = randInt(3, max - 1);
+  const L = [{ t: 'an even number', g: (x) => x % 2 === 0 }, { t: 'an odd number', g: (x) => x % 2 === 1 },
+    { t: `a number greater than ${gk}`, g: (x) => x > gk }, { t: `a number less than ${lk}`, g: (x) => x < lk }];
+  if (tier >= 1) { L.push({ t: 'a multiple of 3', g: (x) => x % 3 === 0 }); if (max >= 10) L.push({ t: 'a multiple of 5', g: (x) => x % 5 === 0 }); }
+  if (tier >= 2) L.push({ t: 'a prime number', g: isPrime }, { t: 'a square number', g: (x) => Number.isInteger(Math.sqrt(x)) }, { t: 'a factor of 12', g: (x) => 12 % x === 0 });
+  return L;
+}
+const rangeCount = (f, max) => { let c = 0; for (let x = 1; x <= max; x++) if (f(x)) c++; return c; };
+const rangeList = (f, max) => { const a = []; for (let x = 1; x <= max; x++) if (f(x)) a.push(x); return a; };
+
+function scen(kinds, o) {
+  o = o || {};
+  const kind = randChoice(kinds), nums = (n) => Array.from({ length: n }, (_, i) => String(i + 1));
+  if (kind === 'die') {
+    const max = randChoice(o.dieSizes || [6]), outs = nums(max), w = DIEWORD[max];
+    return { kind, outs, numeric: true, max, intro: `A fair ${w}-sided die is rolled`, when: `a fair ${w}-sided die is rolled`, listText: `The die shows the numbers 1 to ${max}, so there are ${max} outcomes.`, body: hid({ type: 'outs', outs }) };
+  }
+  if (kind === 'coin') {
+    const outs = ['Heads', 'Tails'];
+    return { kind, outs, numeric: false, intro: 'A fair coin is tossed', when: 'a coin is tossed', listText: 'A coin lands on Heads or Tails: 2 outcomes.', body: hid({ type: 'outs', outs }) };
+  }
+  if (kind === 'cards') {
+    const max = randChoice(o.cardMax || [8, 10, 12]), outs = nums(max);
+    return { kind, outs, numeric: true, max, intro: `A card is chosen at random from cards numbered 1 to ${max}`, when: `a card is chosen at random from cards numbered 1 to ${max}`, listText: `The cards are numbered 1 to ${max}, so there are ${max} outcomes.`, body: hid({ type: 'outs', outs }) };
+  }
+  if (kind === 'spinner') {
+    const n = randInt(o.minN || 4, o.maxN || 10), outs = nums(n);
+    return { kind, outs, numeric: true, max: n, intro: 'The spinner is spun', when: 'the spinner is spun once', listText: `Count the sections on the spinner: ${n}.`, body: spinnerSvg(outs) };
+  }
+  if (kind === 'cspinner') {
+    const k = randInt(2, 3), cols = shuffle(NAMED).slice(0, k), n = randInt(Math.max(o.minN || 4, k + 1), o.maxN || 8), counts = cols.map(() => 1);
+    for (let i = k; i < n; i++) counts[randInt(0, k - 1)]++;
+    const outs = shuffle([].concat(...cols.map((c, i) => Array(counts[i]).fill(c))));
+    return { kind, outs, numeric: false, names: cols, intro: 'The spinner is spun', when: 'the spinner is spun once', listText: `Count the sections on the spinner: ${n}.`, body: cspinnerSvg(outs) };
+  }
+  for (let g = 0; g < 500; g++) {          // bag
+    const names = shuffle(NAMED).slice(0, randInt(2, 3)), items = names.map(nm => ({ name: nm, count: randInt(1, 5) })), tot = sum(items.map(i => i.count));
+    if (tot < 5 || tot > 12) continue;
+    const outs = [].concat(...items.map(it => Array(it.count).fill(it.name)));
+    return { kind: 'bag', outs, numeric: false, names, items, intro: 'One marble is taken from the bag', when: 'one marble is taken from the bag', listText: `Count the marbles: ${items.map(i => i.count).join(' + ')} = ${tot}.`, body: bagSvg(items) };
+  }
+}
+// pick an event that some, but not all, outcomes satisfy. f takes an outcome label.
+function pickEvent(sc, tier) {
+  const N = sc.outs.length;
+  const cands = sc.numeric ? numEvents(sc.max, tier).map(e => ({ t: e.t, f: (x) => e.g(+x) })) : [...new Set(sc.outs)].map(nm => ({ t: nm, f: (x) => x === nm }));
+  const e = shuffle(cands).find(c => { const k = sc.outs.filter(c.f).length; return k >= 1 && k < N; }) || cands[0];
+  const list = sc.outs.filter(e.f);
+  return { t: e.t, f: e.f, cnt: list.length, list };
+}
+function pickSingle(sc) {
+  const lab = randChoice(sc.outs), f = (x) => x === lab, list = sc.outs.filter(f);
+  return { t: sc.numeric ? `the number ${lab}` : lab, f, cnt: list.length, list };
+}
+const outsLine = (sc) => (sc.numeric ? `The outcomes are the numbers 1 to ${sc.max}.` : `The outcomes are: ${sc.outs.join(', ')}.`);
+
+// =========================================================================
+// 1. Sample size
+// =========================================================================
+const WORDS = ['PROBABILITY', 'MATHEMATICS', 'STATISTICS', 'TRIANGLE', 'CHANCE', 'OUTCOME', 'PERCENTAGE', 'SYMMETRY', 'ALGEBRA', 'DIAGRAM', 'FRACTION', 'GEOMETRY'];
+function genSampleSize(level) {
+  const T = 'Sample Size';
+  if (level <= 1) {
+    const sc = level === 0 ? scen(['coin', 'die', 'spinner', 'cspinner'], { dieSizes: [6, 6, 8, 10] }) : scen(['bag', 'cspinner', 'cards']), n = sc.outs.length;
+    return buildNumeric(T, { prompt: `When ${sc.when}, how many outcomes are in the sample space (the sample size)?`, body: sc.body, answer: n, wrong: [n - 1, n + 1, n * 2, n / 2].filter(Number.isInteger),
+      steps: [`The sample space is the list of every possible outcome.`, sc.listText, `Answer: ${n}`], meta: { kind: 'ss-scen', scen: sc.kind } });
+  }
+  if (level === 2) {
+    if (Math.random() < 0.6) {
+      const w = randChoice(WORDS);
+      return buildNumeric(T, { prompt: `A letter is chosen at random from the word ${w}. How many outcomes are in the sample space? (Count every letter.)`, answer: w.length, wrong: [w.length - 1, w.length + 1, new Set(w.split('')).size, 26].filter(x => x !== w.length),
+        steps: [`Each letter is an outcome, including repeated letters.`, `${w} has ${w.length} letters.`, `Answer: ${w.length}`], meta: { kind: 'ss-word', w } });
+    }
+    const items = [{ name: 'red', count: randInt(3, 9) }, { name: 'blue', count: randInt(3, 9) }, { name: 'green', count: randInt(2, 6) }], add = randInt(2, 6), rem = randInt(1, 3), tot = sum(items.map(i => i.count)) + add - rem;
+    return buildNumeric(T, { prompt: `${add} more marbles are added to the bag, then ${rem} are taken out. One marble is chosen. How many outcomes are in the sample space now?`, body: bagText(items), answer: tot, wrong: [sum(items.map(i => i.count)), tot + rem, tot - add, sum(items.map(i => i.count)) + add],
+      steps: [`Start: ${items.map(i => i.count).join(' + ')} = ${sum(items.map(i => i.count))} marbles.`, `Add ${add}, take out ${rem}: ${sum(items.map(i => i.count))} + ${add} ${MINUS} ${rem} = ${tot}.`, `Answer: ${tot}`], meta: { kind: 'ss-bagchange', add, rem } });
+  }
+  const ex = randChoice([{ what: 'tossing a coin', xs: ['Heads', 'Tails'] }, { what: 'rolling a die', xs: ['1', '2', '3', '4', '5', '6'] }, { what: 'spinning a spinner', xs: ['Red', 'Blue', 'Green'] }]);
+  const fs = ex.xs.map(() => randInt(3, 15)), tot = sum(fs);
+  return buildNumeric(T, { prompt: `The table shows the results of ${ex.what}. What is the sample size (the total number of trials)?`, body: freqTableHtml('Outcome', ex.xs, fs), answer: tot, wrong: [Math.max(...fs), tot - 1, tot + 1, ex.xs.length],
+    steps: [`The sample size is how many times the experiment was done.`, `Add all the frequencies: ${fs.join(' + ')} = ${tot}.`, `Answer: ${tot}`], meta: { kind: 'ss-trials' } });
+}
+
+// =========================================================================
+// 2. Outcomes
+// =========================================================================
+function genOutcomes(level) {
+  const T = 'Outcomes';
+  if (level <= 1) {
+    const sc = level === 0 ? scen(['spinner', 'cspinner', 'die']) : scen(['die', 'cards', 'cspinner', 'bag'], { dieSizes: [6, 8, 10, 12] }), ev = pickEvent(sc, level), N = sc.outs.length;
+    return buildNumeric(T, { prompt: `${sc.intro}. How many outcomes give ${ev.t}?`, body: sc.body, answer: ev.cnt, wrong: [N - ev.cnt, ev.cnt + 1, ev.cnt - 1, N],
+      steps: [outsLine(sc), `The outcomes that give ${ev.t}: ${ev.list.join(', ')}.`, `Count them: ${ev.cnt}.`, `Answer: ${ev.cnt}`], meta: { kind: 'oc-scen', scen: sc.kind, event: ev.t } });
+  }
+  if (level === 2) {
+    const w = randChoice(WORDS), type = randChoice(['vowel', 'consonant', 'letter M']), isV = (c) => 'AEIOU'.includes(c);
+    const cnt = w.split('').filter(c => (type === 'vowel' ? isV(c) : type === 'consonant' ? !isV(c) : c === 'M')).length;
+    if (cnt === 0 || cnt === w.length) return genOutcomes(2);
+    const mk = (c) => (type === 'vowel' ? isV(c) : type === 'consonant' ? !isV(c) : c === 'M');
+    return buildNumeric(T, { prompt: `A letter is chosen at random from the word ${w}. How many outcomes give ${type === 'letter M' ? 'the letter M' : 'a ' + type}?`, answer: cnt, wrong: [w.length - cnt, cnt + 1, cnt - 1, w.length],
+      steps: [`Write out the letters: ${w.split('').join(' ')}.`, `The ones that are ${type === 'letter M' ? 'M' : 'a ' + type + (type === 'vowel' ? ' (A, E, I, O, U)' : '')}: ${w.split('').filter(mk).join(', ')}.`, `Count them: ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'oc-word', w, type } });
+  }
+  for (let g = 0; g < 300; g++) {
+    const max = randChoice([10, 12, 15, 20]), a = randChoice(numEvents(max, 2).filter(e => !/^a number/.test(e.t))), k = randInt(Math.floor(max / 2), max - 2), k2 = Math.floor(k / 2), mode = randChoice(['or', 'and', 'not']);
+    let f, text;
+    if (mode === 'or') { f = (x) => a.g(x) || x > k; text = `${a.t} or a number greater than ${k}`; }
+    else if (mode === 'and') { f = (x) => a.g(x) && x > k2; text = `${a.t} and a number greater than ${k2}`; }
+    else { f = (x) => !a.g(x); text = `not ${a.t}`; }
+    const cnt = rangeCount(f, max); if (cnt < 2 || cnt > max - 2) continue;
+    return buildNumeric(T, { prompt: `A number from 1 to ${max} is chosen at random. How many outcomes give ${text}?`, answer: cnt, wrong: [max - cnt, cnt + 1, cnt - 1, rangeCount(a.g, max)],
+      steps: [`List the numbers 1 to ${max} and check each one.`, `The outcomes that fit are: ${rangeList(f, max).join(', ')}.`, `Count them: ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'oc-compound', max, text } });
+  }
+  return genOutcomes(1);
+}
+
+// =========================================================================
+// 3. Probability vocabulary
+// =========================================================================
+const WORDSET = ['impossible', 'unlikely', 'an even chance', 'likely', 'certain'];
+function wordFor(n, d) { return n === 0 ? 'impossible' : n === d ? 'certain' : 2 * n === d ? 'an even chance' : 2 * n < d ? 'unlikely' : 'likely'; }
+const STATEMENTS = [
+  { t: 'The sun will rise tomorrow.', w: 'certain' }, { t: 'A fair coin lands on Heads.', w: 'an even chance' }, { t: 'You roll a 7 on a normal six-sided die.', w: 'impossible' },
+  { t: 'You roll a number less than 7 on a normal die.', w: 'certain' }, { t: 'You roll a 6 on a normal die.', w: 'unlikely' }, { t: 'You roll a number greater than 1 on a normal die.', w: 'likely' },
+  { t: 'You roll an even number on a normal die.', w: 'an even chance' }, { t: 'A person is older than 150 years.', w: 'impossible' }, { t: 'Water freezes at 0°C.', w: 'certain' }, { t: 'You pick a red card from a standard deck.', w: 'an even chance' },
+  { t: 'You win a prize in a raffle with 1000 tickets by buying 1 ticket.', w: 'unlikely' }, { t: 'You pick a blue marble from a bag containing only blue marbles.', w: 'certain' },
+];
+function genVocab(level) {
+  const T = 'Probability Vocabulary';
+  const mkOpts = (correct) => { const others = shuffle(WORDSET.filter(w => w !== correct)).slice(0, 3), opts = shuffle([correct].concat(others)); return { opts, ans: 'ABCD'[opts.indexOf(correct)] }; };
+  if (level === 0) {
+    const s = randChoice(STATEMENTS), { opts, ans } = mkOpts(s.w);
+    return buildChoice(T, { prompt: 'Choose the word that best describes how likely this event is.', context: s.t, options: opts, answer: ans,
+      steps: [`Think about how many outcomes are favourable out of all the outcomes.`, `Impossible means it cannot happen, certain means it must happen, and an even chance means as likely as not.`, `Best word: ${s.w}.`, `Answer: ${ans}`], meta: { kind: 'vocab-stmt', statement: s.t, word: s.w, options: opts } });
+  }
+  if (level === 1) {
+    const sc = scen(['bag', 'cspinner', 'die', 'coin', 'cards', 'spinner'], { dieSizes: [6, 8] }), N = sc.outs.length, r = Math.random();
+    let ev;
+    if (sc.numeric && r < 0.2) ev = { t: `a number greater than ${sc.max}`, f: () => false };
+    else if (sc.numeric && r < 0.35) ev = { t: `a number less than ${sc.max + 1}`, f: () => true };
+    else if (!sc.numeric && sc.kind !== 'coin' && r < 0.2) ev = { t: randChoice(NAMED.filter(c => !sc.outs.includes(c))), f: () => false };
+    else ev = pickEvent(sc, 1);
+    const c = sc.outs.filter(ev.f).length, w = wordFor(c, N), { opts, ans } = mkOpts(w);
+    return buildChoice(T, { prompt: `${sc.intro}. How likely is it that the result is ${ev.t}?`, body: sc.body, context: '', options: opts, answer: ans,
+      steps: [`Count the outcomes that give ${ev.t}: ${c}. Count all the outcomes: ${N}.`, c === 0 ? `None of the outcomes fit, so it is impossible.` : c === N ? `Every outcome fits, so it is certain.` : `${c} out of ${N} is ${2 * c === N ? 'exactly half, so an even chance' : 2 * c < N ? 'less than half, so unlikely' : 'more than half, so likely'}.`, `Answer: ${ans}`], meta: { kind: 'vocab-scen', options: opts, word: w } });
+  }
+  if (level === 2) {
+    const word = randChoice(['impossible', 'unlikely', 'an even chance', 'likely', 'certain']), val = { impossible: [[0, 1], [0, 5]], unlikely: [[1, 4], [1, 10], [2, 9], [1, 8]], 'an even chance': [[1, 2], [4, 8], [5, 10]], likely: [[3, 4], [7, 10], [5, 6], [2, 3]], certain: [[1, 1], [6, 6]] }[word];
+    const right = randChoice(val), pool = [[0, 1], [1, 10], [1, 4], [1, 2], [3, 4], [9, 10], [1, 1]], wrongs = shuffle(pool.filter(p => wordFor(p[0], p[1]) !== word));
+    const opts = shuffle([right].concat(wrongs.slice(0, 3))), ans = 'ABCD'[opts.indexOf(right)];
+    return buildChoice(T, { prompt: `Which probability matches the word "${word}"?`, options: opts.map(p => (p[1] === 1 ? String(p[0]) : fr(p[0], p[1]))), answer: ans,
+      steps: [`Probabilities go from 0 (impossible) to 1 (certain). One half is an even chance.`, `${word === 'impossible' ? 'Impossible is 0' : word === 'certain' ? 'Certain is 1' : word === 'an even chance' ? 'An even chance is 1/2 (or 0.5)' : word === 'unlikely' ? 'Unlikely is between 0 and 1/2' : 'Likely is between 1/2 and 1'}.`, `The matching option is ${ans}.`, `Answer: ${ans}`], meta: { kind: 'vocab-value', word, options: opts.map(p => fr(p[0], p[1])) } });
+  }
+  for (let g = 0; g < 200; g++) {
+    const dens = [4, 5, 6, 8, 10], opts = [], vals = [];
+    while (opts.length < 4) { const d = randChoice(dens), n = randInt(1, d - 1), v = n / d; if (vals.some(x => Math.abs(x - v) < 0.01)) continue; vals.push(v); opts.push(fr(n, d)); }
+    const best = Math.max(...vals), second = sorted2(vals)[1]; if (best - second < 0.05) continue;
+    const ans = 'ABCD'[vals.indexOf(best)];
+    return buildChoice(T, { prompt: 'Which event is the most likely?', context: 'The probabilities of four events are:', options: opts, answer: ans,
+      steps: [`Compare the fractions by changing them to decimals: ${opts.map((o, i) => `${o} = ${Math.round(vals[i] * 100) / 100}`).join(', ')}.`, `The biggest is ${opts[vals.indexOf(best)]}.`, `Answer: ${ans}`], meta: { kind: 'vocab-compare', options: opts } });
+  }
+  return genVocab(0);
+}
+const sorted2 = (a) => a.slice().sort((x, y) => y - x);
+
+// =========================================================================
+// 4. Theoretical probability
+// =========================================================================
+function genTheory(level) {
+  const T = 'Theoretical Probability', simpl = ' Give your answer as a fraction in simplest form.';
+  const showP = (c, N) => { const s = simp(c, N); return `${c}/${N}${s[1] !== N ? ` = ${s[0]}/${s[1]}` : ''}`; };
+  const wrongs = (c, N) => [[N - c, N], [c, N + 1], [1, N], [c, N - 1], [c + 1, N]];
+  if (level === 0) {
+    const sc = scen(['coin', 'die', 'spinner', 'cspinner', 'bag', 'cards'], { dieSizes: [6, 6, 8] }), N = sc.outs.length, sg = pickSingle(sc), c = sg.cnt;
+    return buildFrac(T, { prompt: `${sc.intro}. What is the probability of getting ${sg.t}?${simpl}`, body: sc.body, answer: [c, N], wrong: wrongs(c, N),
+      steps: [`P(event) = favourable outcomes ${DIVS} all outcomes.`, `Outcomes that give ${sg.t}: ${c}. All outcomes: ${N}.`, `P = ${showP(c, N)}.`, `Answer: ${fr(...simp(c, N))}`], meta: { kind: 'th-scen', scen: sc.kind } });
+  }
+  if (level === 1) {
+    const sc = scen(['die', 'cards', 'spinner', 'cspinner', 'bag'], { dieSizes: [6, 8, 10, 12] }), N = sc.outs.length, ev = pickEvent(sc, 1), c = ev.cnt;
+    return buildFrac(T, { prompt: `${sc.intro}. What is the probability of getting ${ev.t}?${simpl}`, body: sc.body, answer: [c, N], wrong: wrongs(c, N),
+      steps: [`Outcomes that give ${ev.t}: ${ev.list.join(', ')} (${c} outcomes).`, `All outcomes: ${N}.`, `P = ${showP(c, N)}.`, `Answer: ${fr(...simp(c, N))}`], meta: { kind: 'th-scen', scen: sc.kind } });
+  }
+  if (level === 2) {
+    if (Math.random() < 0.65) {
+      const sc = scen(['coin', 'die', 'cards', 'spinner', 'cspinner', 'bag'], { dieSizes: [6, 8, 10] }), N = sc.outs.length, ev = pickEvent(sc, 1), c = ev.cnt, nc = N - c;
+      return buildFrac(T, { prompt: `${sc.intro}. What is the probability of NOT getting ${ev.t}?${simpl}`, body: sc.body, answer: [nc, N], wrong: [[c, N], [nc, c], [1, N], [nc, N - 1]],
+        steps: [`P(not ${ev.t}) = 1 ${MINUS} P(${ev.t}).`, `P(${ev.t}) = ${c}/${N}.`, `P(not ${ev.t}) = ${N}/${N} ${MINUS} ${c}/${N} = ${showP(nc, N)}.`, `Answer: ${fr(...simp(nc, N))}`], meta: { kind: 'th-not', scen: sc.kind } });
+    }
+    const d = randChoice([5, 6, 8, 9, 10, 12]), n = randInt(1, d - 1);
+    return buildFrac(T, { prompt: `The probability that it rains tomorrow is ${fr(n, d)}. What is the probability that it does NOT rain?${simpl}`, answer: [d - n, d], wrong: [[n, d], [d - n, n], [1, d], [d - n + 1, d]],
+      steps: [`The probabilities of an event and its opposite add up to 1.`, `1 ${MINUS} ${n}/${d} = ${d - n}/${d}.`, `Answer: ${fr(...simp(d - n, d))}`], meta: { kind: 'th-comp', n, d } });
+  }
+  const r = Math.random();
+  if (r < 0.65) {
+    for (let g = 0; g < 200; g++) {
+      let sc, N, t, c, list;
+      if (r < 0.35) {
+        sc = scen(['bag', 'cspinner']); if (sc.names.length < 3) continue;
+        const two = shuffle(sc.names).slice(0, 2); t = `${two[0]} or ${two[1]}`; list = sc.outs.filter(x => two.includes(x));
+      } else {
+        sc = scen(['die', 'cards'], { dieSizes: [8, 10, 12], cardMax: [10, 12] });
+        const a = randChoice(numEvents(sc.max, 1).filter(e => !/^a number/.test(e.t))), k = randInt(2, sc.max - 2);
+        t = `${a.t} or a number greater than ${k}`; list = sc.outs.filter(x => a.g(+x) || +x > k);
+      }
+      N = sc.outs.length; c = list.length; if (c < 2 || c > N - 1) continue;
+      return buildFrac(T, { prompt: `${sc.intro}. What is the probability of getting ${t}?${simpl}`, body: sc.body, answer: [c, N], wrong: wrongs(c, N),
+        steps: [`Outcomes that give ${t}: ${list.join(', ')} (${c} outcomes).`, `All outcomes: ${N}.`, `P = ${showP(c, N)}.`, `Answer: ${fr(...simp(c, N))}`], meta: { kind: 'th-scen', scen: sc.kind } });
+    }
+  }
+  const tot = randChoice([10, 20, 25, 40, 50]), k = randInt(1, tot - 1), pct = k * 100 / tot;
+  if (!Number.isInteger(pct)) return genTheory(3);
+  const items = [{ name: 'red', count: k }, { name: 'blue', count: tot - k }];
+  return buildNumeric(T, { prompt: `One marble is taken from the bag. What is the probability that it is red, as a percentage? (Type the number only.)`, body: bagText(items), answer: pct, fmt: (n) => `${n}%`, wrong: [100 - pct, k, pct + 10, pct - 10].filter(x => x > 0 && x < 100),
+    steps: [`P(red) = ${k}/${tot}.`, `As a percentage: ${k} ${DIVS} ${tot} × 100 = ${pct}%.`, `Answer: ${pct}%`], meta: { kind: 'th-pct', items } });
+}
+
+// =========================================================================
+// 5. Experimental probability
+// =========================================================================
+const EXP_A = [
+  { what: 'tossing a coin', note: '', xs: ['Heads', 'Tails'], phr: (x) => `getting ${x}`, a: 'a' },
+  { what: 'spinning a red and blue spinner', note: '', xs: ['Red', 'Blue'], phr: (x) => `landing on ${x}` },
+  { what: 'taking a marble from a bag of red and blue marbles', note: ' (the marble is put back each time)', xs: ['Red', 'Blue'], phr: (x) => `taking a ${x} marble` },
+];
+const EXP_B = [
+  { what: 'rolling a die', note: '', xs: ['1', '2', '3', '4', '5', '6'], phr: (x) => `getting the number ${x}` },
+  { what: 'spinning a red, blue and green spinner', note: '', xs: ['Red', 'Blue', 'Green'], phr: (x) => `landing on ${x}` },
+  { what: 'taking a marble from a bag of red, blue and green marbles', note: ' (the marble is put back each time)', xs: ['Red', 'Blue', 'Green'], phr: (x) => `taking a ${x} marble` },
+  { what: 'spinning a spinner with sections numbered 1 to 4', note: '', xs: ['1', '2', '3', '4'], phr: (x) => `landing on the number ${x}` },
+];
+const EXP_PREDICT = [
+  { s: (n, x) => `A coin was tossed ${n} times and landed on Heads ${x} times.`, q: (N) => `Based on these results, how many Heads would you expect in ${N} tosses?` },
+  { s: (n, x) => `A spinner was spun ${n} times and landed on green ${x} times.`, q: (N) => `Based on these results, how many times would you expect it to land on green in ${N} spins?` },
+  { s: (n, x) => `A die was rolled ${n} times and showed a six ${x} times.`, q: (N) => `Based on these results, how many sixes would you expect in ${N} rolls?` },
+  { s: (n, x) => `A marble was taken from a bag ${n} times (and put back each time). It was red ${x} times.`, q: (N) => `Based on these results, how many times would you expect to get red in ${N} draws?` },
+  { s: (n, x) => `A basketball player took ${n} shots and scored ${x} times.`, q: (N) => `Based on these results, how many times would you expect the player to score in ${N} shots?` },
+];
+function genExperimental(level) {
+  const T = 'Experimental Probability';
+  if (level <= 1) {
+    for (let g = 0; g < 300; g++) {
+      const ex = randChoice(level === 0 ? EXP_A : EXP_B), xs = ex.xs, tot = level === 0 ? randChoice([10, 20, 25, 40, 50]) : randChoice([20, 30, 40, 50, 60]);
+      let fs = xs.map(() => 1), left = tot - xs.length; while (left-- > 0) fs[randInt(0, xs.length - 1)]++;
+      const i = randInt(0, xs.length - 1), [sn, sd] = simp(fs[i], tot);
+      return buildFrac(T, { prompt: `The table shows the results of ${ex.what} ${tot} times${ex.note}. What is the experimental probability of ${ex.phr(xs[i])}? Give your answer as a fraction in simplest form.`, body: freqTableHtml('Outcome', xs, fs), answer: [fs[i], tot], wrong: [[fs[i], tot - fs[i]], [tot - fs[i], tot], [1, xs.length], [fs[i], xs.length]],
+        steps: [`Experimental probability = number of times it happened ${DIVS} total number of trials.`, `It happened ${fs[i]} times out of ${tot} trials.`, `${fs[i]}/${tot}${(sn !== fs[i]) ? ` = ${sn}/${sd}` : ''}.`, `Answer: ${fr(sn, sd)}`], meta: { kind: 'ex-rel', xs, fs, i } });
+    }
+  }
+  if (level === 2) {
+    const n = randChoice([20, 25, 40, 50, 100]), x = randInt(2, n / 2), m = randChoice([2, 3, 4, 5, 6, 8, 10]), N = n * m, sc = randChoice(EXP_PREDICT);
+    return buildNumeric(T, { prompt: `${sc.s(n, x)} ${sc.q(N)}`, answer: x * m, wrong: [x, x + m, N - x * m, Math.round(x / n * 100)],
+      steps: [`Experimental probability = ${x}/${n}.`, `${N} is ${m} times as many as ${n}.`, `Expected number = ${x} × ${m} = ${x * m}.`, `Answer: ${x * m}`], meta: { kind: 'ex-predict', n, x, N } });
+  }
+  const things = [{ w: 'a fair coin is tossed', den: 2, ev: 'Heads', choices: [100, 200, 400, 500] }, { w: 'a fair six-sided die is rolled', den: 6, ev: 'a 4', choices: [60, 120, 180, 300] }, { w: 'a fair four-sided spinner is spun', den: 4, ev: 'a 3', choices: [40, 80, 200, 400] }, { w: 'a fair five-section spinner is spun', den: 5, ev: 'a 2', choices: [50, 100, 200, 500] }];
+  const th = randChoice(things), N = randChoice(th.choices), exp = N / th.den, obs = exp + randChoice([-9, -6, -4, 4, 6, 9, 12, 15]);
+  if (obs < 1 || !Number.isInteger(exp)) return genExperimental(3);
+  if (Math.random() < 0.5) return buildNumeric(T, { prompt: `When ${th.w} ${N} times, how many times would you expect to get ${th.ev}?`, answer: exp, wrong: [N, N / 2, exp + 5, exp * 2],
+    steps: [`Theoretical probability of ${th.ev} = 1/${th.den}.`, `Expected number = 1/${th.den} of ${N} = ${N} ${DIVS} ${th.den} = ${exp}.`, `Answer: ${exp}`], meta: { kind: 'ex-expected', N, den: th.den } });
+  const diff = Math.abs(obs - exp);
+  return buildNumeric(T, { prompt: `${th.w[0].toUpperCase() + th.w.slice(1)} ${N} times and ${th.ev} came up ${obs} times. How many ${obs > exp ? 'more' : 'fewer'} times than expected is this?`, answer: diff, wrong: [obs, exp, diff + 2, obs + exp],
+    steps: [`Expected = ${N} ${DIVS} ${th.den} = ${exp}.`, `Actual = ${obs}.`, `Difference = ${Math.max(obs, exp)} ${MINUS} ${Math.min(obs, exp)} = ${diff}.`, `Answer: ${diff}`], meta: { kind: 'ex-diff', N, den: th.den, obs } });
+}
+
+// =========================================================================
+// 6. Two-step experiments
+// =========================================================================
+const TWO = {
+  coins: { title: 'Coin 1 \\ Coin 2', rows: ['H', 'T'], cols: ['H', 'T'], desc: 'two coins are tossed', cell: (r, c) => r + c },
+  dieCoin: { title: 'Die \\ Coin', rows: ['1', '2', '3', '4', '5', '6'], cols: ['H', 'T'], desc: 'a die is rolled and a coin is tossed', cell: (r, c) => r + c },
+  dice: { title: 'Sum', rows: ['1', '2', '3', '4', '5', '6'], cols: ['1', '2', '3', '4', '5', '6'], desc: 'two dice are rolled and the numbers are added', cell: (r, c) => String(+r + +c) },
+  spinners: { title: 'Spinner A \\ B', rows: ['Red', 'Blue', 'Green'], cols: ['1', '2', '3', '4'], desc: 'spinner A (Red, Blue, Green) and spinner B (1, 2, 3, 4) are spun', cell: (r, c) => r[0] + c },
+};
+function twoGrid(key) { const t = TWO[key]; return { t, cells: t.rows.map(r => t.cols.map(c => t.cell(r, c))), html: gridHtml(t.title, '', '', t.rows, t.cols, t.rows.map(r => t.cols.map(c => t.cell(r, c)))) }; }
+function genTwoStep(level) {
+  const T = 'Two-Step Experiments';
+  if (level === 0) {
+    const key = randChoice(['coins', 'dieCoin', 'spinners']), t = TWO[key], n = t.rows.length * t.cols.length;
+    return buildNumeric(T, { prompt: `${t.desc[0].toUpperCase() + t.desc.slice(1)}. How many outcomes are in the sample space?`, answer: n, wrong: [t.rows.length + t.cols.length, n - 1, n + 2, n / 2].filter(Number.isInteger),
+      steps: [`Multiply the number of outcomes of each step.`, `${t.rows.length} × ${t.cols.length} = ${n}.`, `Answer: ${n}`], meta: { kind: 'ts-size', key } });
+  }
+  if (level === 1) {
+    const key = randChoice(['coins', 'dieCoin', 'spinners']), G = twoGrid(key), ev = {
+      coins: [{ t: 'exactly one Head', f: (s) => (s.match(/H/g) || []).length === 1 }, { t: 'at least one Tail', f: (s) => s.includes('T') }, { t: 'two Heads', f: (s) => s === 'HH' }],
+      dieCoin: [{ t: 'an even number and a Head', f: (s) => +s[0] % 2 === 0 && s[1] === 'H' }, { t: 'a Tail', f: (s) => s[1] === 'T' }, { t: 'a number greater than 4', f: (s) => +s[0] > 4 }],
+      spinners: [{ t: 'Red', f: (s) => s[0] === 'R' }, { t: 'an even number on spinner B', f: (s) => +s[1] % 2 === 0 }, { t: 'Blue or Green with a 1', f: (s) => s[0] !== 'R' && s[1] === '1' }],
+    }[key], e = randChoice(ev), all = [].concat(...G.cells), cnt = all.filter(e.f).length;
+    return buildNumeric(T, { prompt: `The table shows all the outcomes when ${G.t.desc}. How many outcomes have ${e.t}?`, body: G.html, answer: cnt, wrong: [all.length - cnt, cnt + 1, cnt - 1, all.length],
+      steps: [`Look at each outcome in the table.`, `The outcomes with ${e.t}: ${all.filter(e.f).join(', ')}.`, `Count them: ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'ts-count', key, event: e.t } });
+  }
+  const key = level === 2 ? randChoice(['coins', 'dieCoin', 'spinners']) : 'dice', G = twoGrid(key);
+  let events;
+  if (key === 'dice') events = [{ t: 'the sum is 7', f: (s) => +s === 7 }, { t: 'the sum is greater than 9', f: (s) => +s > 9 }, { t: 'the sum is less than 5', f: (s) => +s < 5 }, { t: 'the sum is an even number', f: (s) => +s % 2 === 0 }, { t: 'the sum is 6 or less', f: (s) => +s <= 6 }, { t: 'the sum is a prime number', f: (s) => isPrime(+s) }];
+  else if (key === 'coins') events = [{ t: 'there is at least one Head', f: (s) => s.includes('H') }, { t: 'both coins match', f: (s) => s[0] === s[1] }, { t: 'exactly one coin is a Tail', f: (s) => (s.match(/T/g) || []).length === 1 }];
+  else if (key === 'dieCoin') events = [{ t: 'a Head and a prime number', f: (s) => s[1] === 'H' && isPrime(+s[0]) }, { t: 'a Tail and a number less than 3', f: (s) => s[1] === 'T' && +s[0] < 3 }, { t: 'a Head or a 6', f: (s) => s[1] === 'H' || s[0] === '6' }];
+  else events = [{ t: 'Red and an odd number', f: (s) => s[0] === 'R' && +s[1] % 2 === 1 }, { t: 'Green or a 4', f: (s) => s[0] === 'G' || s[1] === '4' }];
+  const e = randChoice(events), all = [].concat(...G.cells), cnt = all.filter(e.f).length, tot = all.length;
+  if (cnt === 0 || cnt === tot) return genTwoStep(level);
+  const [sn, sd] = simp(cnt, tot);
+  return buildFrac(T, { prompt: `When ${G.t.desc}, what is the probability that ${e.t}? Give your answer as a fraction in simplest form.`, body: G.html, answer: [cnt, tot], wrong: [[cnt, tot - cnt], [tot - cnt, tot], [1, tot], [cnt + 1, tot]],
+    steps: [`Count the outcomes in the table: ${tot}.`, `Count the outcomes where ${e.t}: ${cnt}.`, `P = ${cnt}/${tot}${sd !== tot ? ` = ${sn}/${sd}` : ''}.`, `Answer: ${fr(sn, sd)}`], meta: { kind: 'ts-prob', key, event: e.t } });
+}
+
+// =========================================================================
+// 7. Venn diagrams
+// =========================================================================
+const VENN_SETS = [['Swim', 'Run'], ['Dog', 'Cat'], ['Maths', 'Science'], ['Pizza', 'Pasta'], ['Guitar', 'Piano']];
+function genVenn(level) {
+  const T = 'Venn Diagrams';
+  const nm = randChoice(VENN_SETS), a = randInt(2, 12), ab = randInt(1, 8), b = randInt(2, 12), out = randInt(1, 10), tot = a + ab + b + out;
+  const who = 'students';
+  if (level === 0) {
+    return buildNumeric(T, { prompt: `The Venn diagram shows ${who} who like ${nm[0]} and ${nm[1]}. How many like both?`, body: vennSvg(nm, a, ab, b, out, out), answer: ab, wrong: [a + ab, b + ab, a, tot],
+      steps: [`"Both" is the part where the two circles overlap.`, `The overlap shows ${ab}.`, `Answer: ${ab}`], meta: { kind: 'vn-both' } });
+  }
+  if (level === 1) {
+    const which = randInt(0, 1), askOnly = Math.random() < 0.5, tn = nm[which], av = which === 0 ? a : b;
+    const ans = askOnly ? av : av + ab;
+    return buildNumeric(T, { prompt: askOnly ? `How many ${who} like ${tn} only (and not ${nm[1 - which]})?` : `How many ${who} like ${tn} (including those who like both)?`, body: vennSvg(nm, a, ab, b, out, out), answer: ans, wrong: [ab, askOnly ? av + ab : av, a + ab + b, tot],
+      steps: askOnly ? [`"${tn} only" is the part of the ${tn} circle that does not overlap.`, `That part shows ${av}.`, `Answer: ${av}`] : [`The whole ${tn} circle includes the overlap.`, `${av} (only ${tn}) + ${ab} (both) = ${av + ab}.`, `Answer: ${av + ab}`], meta: { kind: 'vn-set', which, askOnly } });
+  }
+  if (level === 2) {
+    if (Math.random() < 0.5) return buildNumeric(T, { prompt: `${tot} ${who} were surveyed. How many like neither ${nm[0]} nor ${nm[1]}?`, body: vennSvg(nm, a, ab, b, out, '?'), answer: out, wrong: [tot - out, a + ab + b + 1, tot, ab],
+      steps: [`Add the numbers inside the circles: ${a} + ${ab} + ${b} = ${a + ab + b}.`, `Neither = total ${MINUS} inside the circles = ${tot} ${MINUS} ${a + ab + b} = ${out}.`, `Answer: ${out}`], meta: { kind: 'vn-neither', total: tot } });
+    return buildNumeric(T, { prompt: `How many ${who} were surveyed altogether?`, body: vennSvg(nm, a, ab, b, out, out), answer: tot, wrong: [a + ab + b, tot - out + ab, tot + 1, tot - 1],
+      steps: [`Add every number in the diagram, including the one outside the circles.`, `${a} + ${ab} + ${b} + ${out} = ${tot}.`, `Answer: ${tot}`], meta: { kind: 'vn-total' } });
+  }
+  const q = randChoice(['both', 'either', 'neither', 'only0']), cnt = { both: ab, either: a + ab + b, neither: out, only0: a }[q], text = { both: `likes both ${nm[0]} and ${nm[1]}`, either: `likes ${nm[0]} or ${nm[1]} (or both)`, neither: `likes neither ${nm[0]} nor ${nm[1]}`, only0: `likes ${nm[0]} only` }[q];
+  const [sn, sd] = simp(cnt, tot);
+  return buildFrac(T, { prompt: `One of the ${tot} ${who} is chosen at random. What is the probability that the student ${text}? Give your answer as a fraction in simplest form.`, body: vennSvg(nm, a, ab, b, out, out), answer: [cnt, tot], wrong: [[cnt, tot - cnt], [tot - cnt, tot], [a + ab, tot], [cnt, a + ab + b]],
+    steps: [`Total ${who}: ${a} + ${ab} + ${b} + ${out} = ${tot}.`, `The number who ${q === 'both' ? 'like both' : q === 'either' ? 'like at least one: ' + a + ' + ' + ab + ' + ' + b : q === 'neither' ? 'like neither' : 'like ' + nm[0] + ' only'} is ${cnt}.`, `P = ${cnt}/${tot}${sd !== tot ? ` = ${sn}/${sd}` : ''}.`, `Answer: ${fr(sn, sd)}`], meta: { kind: 'vn-prob', q } });
+}
+
+// =========================================================================
+// 8. Tree diagrams
+// =========================================================================
+const TREE0 = [
+  { names: ['Win', 'Lose'], ctx: (p) => `A team wins a match with probability ${p}.` }, { names: ['Rain', 'No rain'], ctx: (p) => `The probability of rain on a day is ${p}.` },
+  { names: ['Hit', 'Miss'], ctx: (p) => `A player hits a target with probability ${p}.` }, { names: ['Late', 'On time'], ctx: (p) => `A bus is late with probability ${p}.` },
+  { names: ['Red', 'Blue'], ctx: (p) => `A spinner lands on red with probability ${p}.` }, { names: ['Heads', 'Tails'], ctx: (p) => `A biased coin lands on Heads with probability ${p}.` },
+];
+function genTree(level) {
+  const T = 'Tree Diagrams';
+  if (level === 0) {
+    const d = randChoice([4, 5, 6, 8, 10]), n = randInt(1, d - 1), sc = randChoice(TREE0), names = sc.names;
+    return buildFrac(T, { prompt: `Complete the tree diagram. What is the missing probability on the second branch? Give your answer as a fraction in simplest form.`, context: sc.ctx(fr(n, d)), body: treeSvgOne(names, [n, d]), answer: [d - n, d], wrong: [[n, d], [d - n, n], [1, d], [d - n + 1, d]],
+      steps: [`The probabilities on the branches of a tree add up to 1.`, `1 ${MINUS} ${n}/${d} = ${d - n}/${d}.`, `Answer: ${fr(...simp(d - n, d))}`], meta: { kind: 'tr-missing', n, d } });
+  }
+  const withRep = level <= 2, sk = randChoice(withRep ? ['marble', 'marble', 'coin', 'spinner'] : ['marble']);
+  const r = sk === 'coin' ? 1 : randInt(1, 5), bl = sk === 'coin' ? 1 : randInt(1, 5), tot = r + bl;
+  if (sk !== 'coin' && (tot < 4 || tot > 9)) return genTree(level);
+  if (!withRep && (r < 2 || bl < 2)) return genTree(level);
+  const W = sk === 'coin' ? { R: 'Heads', B: 'Tails', lr: 'H', lb: 'T' } : { R: 'red', B: 'blue', lr: 'R', lb: 'B' };
+  const first = [{ name: W.lr, p: [r, tot] }, { name: W.lb, p: [bl, tot] }];
+  const second = withRep ? [[{ name: W.lr, p: [r, tot] }, { name: W.lb, p: [bl, tot] }], [{ name: W.lr, p: [r, tot] }, { name: W.lb, p: [bl, tot] }]]
+    : [[{ name: W.lr, p: [r - 1, tot - 1] }, { name: W.lb, p: [bl, tot - 1] }], [{ name: W.lr, p: [r, tot - 1] }, { name: W.lb, p: [bl - 1, tot - 1] }]];
+  const legend = sk === 'marble' ? 'R = red marble, B = blue marble' : sk === 'coin' ? 'H = Heads, T = Tails' : 'R = red, B = blue';
+  const body = treeSvg(first, second) + `<div style="font-size:.8rem;font-weight:600;margin-top:4px">${legend}</div>`;
+  const ctx = sk === 'coin' ? 'A fair coin is tossed twice.' : sk === 'spinner' ? `A spinner has ${r} red and ${bl} blue equal sections. It is spun twice.`
+    : withRep ? `A bag has ${r} red and ${bl} blue marbles. A marble is taken, its colour noted, and it is put back. Then a second marble is taken.` : `A bag has ${r} red and ${bl} blue marbles. Two marbles are taken one after the other WITHOUT putting the first back.`;
+  const TXT = { marble: { rr: 'both marbles are red', one: 'exactly one marble is red', atleast: 'at least one marble is red' }, coin: { rr: 'both coins land on Heads', one: 'exactly one coin lands on Heads', atleast: 'at least one coin lands on Heads' },
+    spinner: { rr: 'the spinner lands on red both times', one: 'the spinner lands on red exactly once', atleast: 'the spinner lands on red at least once' } }[sk];
+  const pRR = withRep ? [r * r, tot * tot] : [r * (r - 1), tot * (tot - 1)], pBB = withRep ? [bl * bl, tot * tot] : [bl * (bl - 1), tot * (tot - 1)];
+  const pOne = withRep ? [2 * r * bl, tot * tot] : [2 * r * bl, tot * (tot - 1)];
+  let answer, steps, kind, text;
+  const R = W.R, B = W.B;
+  if (level === 1) { answer = pRR; kind = 'tr-rr'; text = TXT.rr;
+    steps = [`Multiply along the branches for ${R}, then ${R}: ${r}/${tot} × ${r}/${tot}.`, `= ${r * r}/${tot * tot}${simp(...pRR)[1] !== tot * tot ? ` = ${fr(...simp(...pRR))}` : ''}.`, `Answer: ${fr(...simp(...pRR))}`]; }
+  else if (level === 2) { const w = randChoice(['one', 'atleast']); if (w === 'one') { answer = pOne; kind = 'tr-one'; text = TXT.one;
+      steps = [`Two paths give exactly one ${R}: ${R} then ${B}, and ${B} then ${R}.`, `${r}/${tot} × ${bl}/${tot} = ${r * bl}/${tot * tot}, and ${bl}/${tot} × ${r}/${tot} = ${r * bl}/${tot * tot}.`, `Add them: ${2 * r * bl}/${tot * tot}${simp(...pOne)[1] !== tot * tot ? ` = ${fr(...simp(...pOne))}` : ''}.`, `Answer: ${fr(...simp(...pOne))}`]; }
+    else { answer = [tot * tot - bl * bl, tot * tot]; kind = 'tr-atleast'; text = TXT.atleast;
+      steps = [`"At least one ${R}" is the opposite of "both ${B}".`, `P(both ${B}) = ${bl}/${tot} × ${bl}/${tot} = ${bl * bl}/${tot * tot}.`, `P(at least one ${R}) = 1 ${MINUS} ${bl * bl}/${tot * tot} = ${tot * tot - bl * bl}/${tot * tot}${simp(...answer)[1] !== tot * tot ? ` = ${fr(...simp(...answer))}` : ''}.`, `Answer: ${fr(...simp(...answer))}`]; } }
+  else { const w = randChoice(['rr', 'one']); if (w === 'rr') { answer = pRR; kind = 'tr-rr'; text = TXT.rr;
+      steps = [`After a red is taken, there are ${tot - 1} marbles left and ${r - 1} of them are red.`, `P(R then R) = ${r}/${tot} × ${r - 1}/${tot - 1} = ${r * (r - 1)}/${tot * (tot - 1)}.`, ...(simp(...pRR)[1] !== tot * (tot - 1) ? [`Simplify: ${fr(...simp(...pRR))}.`] : []), `Answer: ${fr(...simp(...pRR))}`]; }
+    else { answer = pOne; kind = 'tr-one'; text = TXT.one;
+      steps = [`Two paths give exactly one red: RB and BR.`, `RB: ${r}/${tot} × ${bl}/${tot - 1} = ${r * bl}/${tot * (tot - 1)}. BR: ${bl}/${tot} × ${r}/${tot - 1} = ${r * bl}/${tot * (tot - 1)}.`, `Add them: ${2 * r * bl}/${tot * (tot - 1)}${simp(...pOne)[1] !== tot * (tot - 1) ? ` = ${fr(...simp(...pOne))}` : ''}.`, `Answer: ${fr(...simp(...pOne))}`]; } }
+  return buildFrac(T, { prompt: `What is the probability that ${text}? Give your answer as a fraction in simplest form.`, body, context: ctx, answer, wrong: [[r, tot], [2 * r, tot], [answer[0], answer[1] + 1], [pRR[0] + pBB[0], pRR[1]], [r * bl, answer[1]]],
+    steps, meta: { kind, withRep, r, bl, scen: sk } });
+}
+function treeSvgOne(names, p) {      // one-stage tree with a missing second branch
+  const W = 700, H = 240;
+  let s = svgOpen(W, H, { type: 'tree1', names, p }, 'Tree diagram');
+  const x0 = 40, x1 = 360, ys = [70, 170], ps = [`${p[0]}/${p[1]}`, '?'];
+  s += `<circle cx="${x0}" cy="120" r="7" fill="currentColor"/>`;
+  ys.forEach((y, i) => {
+    s += `<line x1="${x0}" y1="120" x2="${x1}" y2="${y}" stroke="currentColor" stroke-width="3"/><text x="${(x0 + x1) / 2 - 8}" y="${(120 + y) / 2 + (i ? 26 : -12)}" text-anchor="middle" font-size="24" font-weight="700" fill="#6c5ce7">${ps[i]}</text><text x="${x1 + 14}" y="${y + 8}" font-size="26" font-weight="700" fill="currentColor">${names[i]}</text>`;
+  });
+  return s + '</svg>';
+}
+
+// =========================================================================
+// Registry + API
+// =========================================================================
+const TOPIC_CONFIG = {
+  sampleSize:   { label: 'Sample Size', blurb: 'Count all the possible outcomes', build: genSampleSize },
+  outcomes:     { label: 'Outcomes', blurb: 'Count the outcomes of an event', build: genOutcomes },
+  vocab:        { label: 'Probability Vocabulary', blurb: 'Impossible, unlikely, even chance, likely, certain', build: genVocab },
+  theoretical:  { label: 'Theoretical Probability', blurb: 'Probability from equal outcomes', build: genTheory },
+  experimental: { label: 'Experimental Probability', blurb: 'Probability from trial results', build: genExperimental },
+  twoStep:      { label: 'Two-Step Experiments', blurb: 'Sample spaces and tables', build: genTwoStep },
+  venn:         { label: 'Venn Diagrams', blurb: 'Overlapping sets and probability', build: genVenn },
+  tree:         { label: 'Tree Diagrams', blurb: 'Branches, with and without replacement', build: genTree },
+};
+const TOPIC_ORDER = ['sampleSize', 'outcomes', 'vocab', 'theoretical', 'experimental', 'twoStep', 'venn', 'tree'];
+
+function generateQuestion(topicKey, level) {
+  const q = TOPIC_CONFIG[topicKey].build(clampLevel(level));
+  if (q.fixedChoices) return Object.assign({}, q, { choices: q.fixedChoices });
+  const objs = [{ html: q.correct.display, correct: true }].concat(q.distractorsHtml.slice(0, 3).map(h => ({ html: h, correct: false })));
+  return Object.assign({}, q, { choices: shuffle(objs) });
+}
+
+// ---------- typed answers ----------
+function checkTypedAnswer(userInput, q) {
+  const raw = String(userInput || '').trim();
+  if (!raw) return false;
+  const s = raw.toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, ' ');
+  if (q.answerKind === 'numeric') {
+    const m = s.replace(/,/g, '').match(/^\$?\s*(-?\d+(?:\.\d+)?)\s*(?:%|°|percent)?\s*[a-z ]*$/);
+    return !!m && Math.abs(parseFloat(m[1]) - q.correct.numeric) < 1e-9;
+  }
+  if (q.answerKind === 'frac') {
+    const v = q.correct.value, t = s.replace(/\s+/g, '');
+    let m = t.match(/^(\d+)\/(\d+)$/);
+    if (m) return +m[2] > 0 && Math.abs(+m[1] / +m[2] - v) < 1e-9;
+    m = t.match(/^(\d*\.?\d+)%$/);
+    if (m) return Math.abs(parseFloat(m[1]) / 100 - v) < 0.00501;
+    m = t.match(/^(\d*\.\d+|\d+)$/);
+    if (m) return Math.abs(parseFloat(m[1]) - v) < (v === 1 || v === 0 ? 1e-9 : 0.00501);
+    return false;
+  }
+  if (q.answerKind === 'choice') {
+    const mm = s.match(/^(?:(?:option|answer)\s*)?([a-e])$/);
+    return !!mm && mm[1].toUpperCase() === q.correct.checkStr;
+  }
+  return false;
+}
+
+</script>
+<script>
+// =========================================================================
+// UI GLUE
+// =========================================================================
+
+const TOPIC_ORDER_UI = TOPIC_ORDER;
+
+let setup = { topic: ['sampleSize'], answer: 'mc', timer: 'none' };
+
+const STEP_ORDER = ['topic', 'answer', 'timer'];
+const STEP_META = {
+  topic: {
+    title: 'Choose Topics', multi: true,
+    options: TOPIC_ORDER_UI.map(k => ({ key: k, title: TOPIC_CONFIG[k].label, desc: TOPIC_CONFIG[k].blurb })),
+  },
+  answer: {
+    title: 'Answer Method', multi: false,
+    options: [
+      { key: 'mc', title: 'Multiple Choice', desc: 'Pick from 4 options' },
+      { key: 'type', title: 'Typed Answer', desc: 'Type your own answer' },
+    ],
+  },
+  timer: {
+    title: 'Timer', multi: false,
+    options: [
+      { key: 'none', title: 'No Timer', desc: 'Untimed practice' },
+      { key: 'm2', title: '2 Minutes', desc: 'Quick sprint' },
+      { key: 'm5', title: '5 Minutes', desc: 'Standard round' },
+      { key: 'm10', title: '10 Minutes', desc: 'Longer session' },
+    ],
+  },
+};
+const TIMER_SECONDS = { none: null, m2: 120, m5: 300, m10: 600 };
+
+let stepIndex = 0;
+
+function activeSteps() { return STEP_ORDER; }
+
+function isStepValid(stepName) {
+  const meta = STEP_META[stepName];
+  if (meta.multi) return setup[stepName].length >= 1;
+  return !!setup[stepName];
+}
+
+function selectOption(stepName, key) {
+  const meta = STEP_META[stepName];
+  if (meta.multi) {
+    const arr = setup[stepName];
+    const idx = arr.indexOf(key);
+    if (idx >= 0) arr.splice(idx, 1); else arr.push(key);
+    if (stepName === 'topic') arr.sort((a, b) => TOPIC_ORDER.indexOf(a) - TOPIC_ORDER.indexOf(b));
+  } else {
+    setup[stepName] = key;
+  }
+  renderWizard();
+}
+
+function stepContinue() {
+  const steps = activeSteps();
+  const stepName = steps[stepIndex];
+  if (!isStepValid(stepName)) return;
+  stepIndex++; // may reach steps.length, which renderWizard treats as the review screen
+  renderWizard();
+}
+function stepBack() {
+  if (stepIndex > 0) { stepIndex--; renderWizard(); }
+}
+
+function optLabel(stepName, key) {
+  if (stepName === 'topic') return TOPIC_CONFIG[key].label;
+  const opt = STEP_META[stepName].options.find(o => o.key === key);
+  return opt ? opt.title : key;
+}
+
+function renderWizard() {
+  const steps = activeSteps();
+  const body = document.getElementById('wiz-body');
+  const dotsEl = document.getElementById('wiz-dots');
+  const crumbEl = document.getElementById('wiz-crumb');
+  const backBtn = document.getElementById('wiz-back');
+  const continueBtn = document.getElementById('wiz-continue');
+  const reviewBlock = document.getElementById('review-block');
+
+  const atReview = stepIndex >= steps.length;
+
+  dotsEl.innerHTML = steps.map((s, i) => {
+    let cls = 'wiz-dot';
+    if (i < stepIndex || atReview) cls += ' done';
+    else if (i === stepIndex) cls += ' current';
+    return `<span class="${cls}"></span>`;
+  }).join('') + `<span class="wiz-dot${atReview ? ' current' : ''}"></span>`;
+
+  if (atReview) {
+    crumbEl.textContent = 'Review your setup';
+    body.innerHTML = '';
+    backBtn.classList.remove('hidden');
+    continueBtn.classList.add('hidden');
+    reviewBlock.classList.remove('hidden');
+    const rows = [
+      ['Topics', setup.topic.map(k => `${TOPIC_ORDER.indexOf(k) + 1}. ${optLabel('topic', k)}`).join('<br>')],
+      ['Answer Method', optLabel('answer', setup.answer)],
+      ['Timer', optLabel('timer', setup.timer)],
+    ];
+    document.getElementById('wiz-review').innerHTML = rows.map(([label, value]) =>
+      `<div class="review-row"><span class="rlabel">${label}</span><span class="rvalue">${value}</span></div>`
+    ).join('');
+    return;
+  }
+
+  reviewBlock.classList.add('hidden');
+  const stepName = steps[stepIndex];
+  const meta = STEP_META[stepName];
+  crumbEl.textContent = `Step ${stepIndex + 1} of ${steps.length}: ${meta.title}`;
+
+  const isSel = (key) => meta.multi ? setup[stepName].includes(key) : setup[stepName] === key;
+  const gridClass = meta.options.length <= 2 || stepName === 'answer' || stepName === 'topic' ? 'opt-grid single' : 'opt-grid';
+  body.innerHTML = `
+    <div class="setup-sec">
+      <div class="setup-label"><span class="step-num">${stepIndex + 1}</span>${meta.title}</div>
+      <div class="${gridClass}">
+        ${stepName === 'topic' ? meta.options.map(o => {
+          const on = isSel(o.key);
+          const n = TOPIC_ORDER.indexOf(o.key) + 1;
+          return `
+          <div class="tog-row${on ? ' on' : ''}" role="switch" aria-checked="${on}" tabindex="0" onclick="selectOption('topic','${o.key}')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();selectOption('topic','${o.key}')}">
+            <span class="tog-num">${n}.</span>
+            <div class="tog-text"><div class="opt-title">${o.title}</div></div>
+          </div>`;
+        }).join('') : meta.options.map(o => {
+          const selected = isSel(o.key);
+          const orderNum = (stepName === 'topic' && selected) ? setup.topic.indexOf(o.key) + 1 : null;
+          return `
+          <div class="opt-card${selected ? ' sel' : ''}" onclick="selectOption('${stepName}','${o.key}')">
+            ${orderNum ? `<span class="opt-badge">${orderNum}</span>` : ''}
+            <div class="opt-title">${orderNum ? `<span class="opt-num">${orderNum}.</span> ` : ''}${o.title}</div>
+            <div class="opt-desc">${o.desc}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="setup-note">${meta.multi ? 'Select one or more. Questions go through your chosen topics in number order.' : ''}</div>
+    </div>
+  `;
+
+  backBtn.classList.toggle('hidden', stepIndex === 0);
+  continueBtn.classList.remove('hidden');
+  continueBtn.disabled = !isStepValid(stepName);
+}
+
+// ---------------- Quiz state & flow ----------------
+let sessionStats = { total: 0, correct: 0, bestStreak: 0, streak: 0 };
+let timerHandle = null;
+let timeRemaining = 0;
+let currentQ = null;
+let answered = false;
+let frozenSetup = null;
+
+function clearTimerIfRunning() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+}
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+function tickTimer() {
+  timeRemaining--;
+  document.getElementById('stat-timer').textContent = formatTime(Math.max(0, timeRemaining));
+  if (timeRemaining <= 0) { clearTimerIfRunning(); endQuiz(true); }
+}
+
+function setupSummaryText() {
+  const topicNames = frozenSetup.topic.map(k => `${TOPIC_ORDER.indexOf(k) + 1}. ${TOPIC_CONFIG[k].label}`).join(', ');
+  return `${topicNames}<br>${optLabel('answer', frozenSetup.answer)}`;
+}
+
+// ---- Adaptive difficulty ----
+// Every topic has its own level, 0 (easiest) to 3 (hardest), following the
+// worksheet's order. Three correct answers in a row on a topic move it up one
+// level; a wrong answer moves it back down one, so a student who keeps
+// missing easier questions stays at the easier level.
+const MAX_LEVEL = 3;
+const LEVEL_UP_STREAK = 3;
+let topicLevels = {};
+let topicStreaks = {};
+let currentTopicKey = null;
+let currentLevel = 0;   // level of the topic just asked
+function levelFor(topicKey) { return topicLevels[topicKey] || 0; }
+function adjustLevelAfterAnswer(ok) {
+  const k = currentTopicKey;
+  if (!k) return;
+  let lvl = levelFor(k), st = topicStreaks[k] || 0;
+  if (ok) {
+    st++;
+    if (st >= LEVEL_UP_STREAK) { lvl = Math.min(lvl + 1, MAX_LEVEL); st = 0; }
+  } else {
+    lvl = Math.max(lvl - 1, 0); st = 0;
+  }
+  topicLevels[k] = lvl; topicStreaks[k] = st; currentLevel = lvl;
+}
+
+// ---- Topic rotation ----
+// Questions cycle through the selected topics in the order they were
+// selected (topic "1" asked first), looping back to the start.
+let topicRotationIndex = 0;
+function nextTopicForQuestion() {
+  const t = frozenSetup.topic;
+  const topic = t[topicRotationIndex % t.length];
+  topicRotationIndex++;
+  return topic;
+}
+
+function startQuiz() {
+  cancelAutoAdvance();
+  frozenSetup = JSON.parse(JSON.stringify(setup));
+  sessionStats = { total: 0, correct: 0, bestStreak: 0, streak: 0 };
+  currentLevel = 0;
+  topicLevels = {}; topicStreaks = {}; currentTopicKey = null;
+  topicRotationIndex = 0;
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  document.getElementById('setup-summary').innerHTML = setupSummaryText();
+
+  const timerStatWrap = document.getElementById('stat-timer-wrap');
+  clearTimerIfRunning();
+  const secs = TIMER_SECONDS[frozenSetup.timer];
+  if (secs) {
+    timeRemaining = secs;
+    timerStatWrap.classList.remove('hidden');
+    document.getElementById('stat-timer').textContent = formatTime(timeRemaining);
+    timerHandle = setInterval(tickTimer, 1000);
+  } else {
+    timerStatWrap.classList.add('hidden');
+  }
+  document.getElementById('stat-streak-wrap').classList.remove('hidden');
+  document.getElementById('stat-streak').textContent = '0';
+
+  nextQuestion();
+}
+
+function nextQuestion() {
+  cancelAutoAdvance();
+  answered = false;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const topicKey = nextTopicForQuestion();
+  currentTopicKey = topicKey;
+  currentLevel = levelFor(topicKey);
+  currentQ = generateQuestion(topicKey, currentLevel);
+
+  document.getElementById('q-topic-label').textContent = currentQ.topicLabel;
+
+  const contextEl = document.getElementById('q-context');
+  if (currentQ.context) { contextEl.innerHTML = currentQ.context; contextEl.classList.remove('hidden'); }
+  else contextEl.classList.add('hidden');
+
+  const formulaEl = document.getElementById('q-formula');
+  if (currentQ.formula) { formulaEl.innerHTML = currentQ.formula; formulaEl.classList.remove('hidden'); }
+  else formulaEl.classList.add('hidden');
+
+  document.getElementById('q-prompt').textContent = currentQ.promptText;
+
+  const exprEl = document.getElementById('q-expr');
+  const wordsEl = document.getElementById('q-words');
+  if (currentQ.topicLabel === 'Words to Expressions') {
+    wordsEl.innerHTML = currentQ.bodyHtml;
+    wordsEl.classList.remove('hidden');
+    exprEl.classList.add('hidden');
+  } else if (currentQ.bodyHtml) {
+    exprEl.innerHTML = currentQ.bodyHtml;
+    exprEl.classList.remove('hidden');
+    wordsEl.classList.add('hidden');
+  } else {
+    exprEl.classList.add('hidden');
+    wordsEl.classList.add('hidden');
+  }
+
+  renderAnswerArea();
+}
+
+function renderAnswerArea() {
+  const choiceGrid = document.getElementById('choice-grid');
+  const typeRow = document.getElementById('type-row');
+  const typeHint = document.getElementById('type-hint');
+  const typeInput = document.getElementById('type-input');
+
+  if (frozenSetup.answer === 'mc') {
+    typeRow.classList.add('hidden');
+    typeHint.classList.add('hidden');
+    choiceGrid.classList.remove('hidden');
+    choiceGrid.innerHTML = currentQ.choices.map((c, i) =>
+      `<button class="choice-btn" id="choice-${i}" onclick="submitChoice(${i})">${c.html}</button>`
+    ).join('');
+  } else {
+    choiceGrid.classList.add('hidden');
+    choiceGrid.innerHTML = '';
+    typeRow.classList.remove('hidden');
+    typeHint.classList.remove('hidden');
+    typeInput.value = '';
+    typeInput.disabled = false;
+    document.getElementById('type-submit').disabled = false;
+    setTimeout(() => typeInput.focus(), 0);
+  }
+}
+
+function registerResult(ok) {
+  sessionStats.total++;
+  if (ok) {
+    sessionStats.correct++;
+    sessionStats.streak++;
+    sessionStats.bestStreak = Math.max(sessionStats.bestStreak, sessionStats.streak);
+  } else {
+    sessionStats.streak = 0;
+  }
+  document.getElementById('stat-streak').textContent = String(sessionStats.streak);
+  adjustLevelAfterAnswer(ok);
+}
+
+// A correct answer moves straight on to the next question after a short pause
+// (so the green "Correct!" can be seen); a wrong answer waits for the student
+// to read the worked solution and press Next.
+const AUTO_ADVANCE_MS = 800;
+let autoAdvanceHandle = null;
+function cancelAutoAdvance() { if (autoAdvanceHandle) { clearTimeout(autoAdvanceHandle); autoAdvanceHandle = null; } }
+
+function showFeedback(ok) {
+  const fb = document.getElementById('feedback');
+  const banner = document.getElementById('fb-banner');
+  const answerEl = document.getElementById('fb-answer');
+  const stepsEl = document.getElementById('fb-steps');
+  fb.style.display = 'block';
+  banner.className = 'fb-banner ' + (ok ? 'ok' : 'err');
+  banner.textContent = ok ? 'Correct!' : 'Not quite.';
+  answerEl.innerHTML = 'Correct answer: ' + currentQ.correct.display;
+  if (!ok && currentQ.steps && currentQ.steps.length) {
+    stepsEl.innerHTML = '<div class="fb-steps-title">Worked solution:</div>' +
+      '<ol class="fb-steps-list">' + currentQ.steps.map(s => `<li>${s}</li>`).join('') + '</ol>';
+    stepsEl.classList.remove('hidden');
+  } else {
+    stepsEl.classList.add('hidden');
+    stepsEl.innerHTML = '';
+  }
+  if (ok) {
+    document.getElementById('next-btn').style.display = 'none';
+    answerEl.innerHTML = '';
+    cancelAutoAdvance();
+    autoAdvanceHandle = setTimeout(() => {
+      autoAdvanceHandle = null;
+      if (answered && !document.getElementById('quiz-screen').classList.contains('hidden')) nextQuestion();
+    }, AUTO_ADVANCE_MS);
+  } else {
+    document.getElementById('next-btn').style.display = 'block';
+  }
+}
+
+function submitChoice(i) {
+  if (answered) return;
+  answered = true;
+  const ok = currentQ.choices[i].correct;
+  currentQ.choices.forEach((c, idx) => {
+    const btn = document.getElementById('choice-' + idx);
+    btn.disabled = true;
+    if (c.correct) btn.classList.add('ok');
+    else if (idx === i) btn.classList.add('bad');
+  });
+  registerResult(ok);
+  showFeedback(ok);
+}
+
+function submitTyped() {
+  if (answered) return;
+  const input = document.getElementById('type-input');
+  const val = input.value;
+  if (!val.trim()) return;
+  answered = true;
+  input.disabled = true;
+  document.getElementById('type-submit').disabled = true;
+  const ok = checkTypedAnswer(val, currentQ);
+  registerResult(ok);
+  showFeedback(ok);
+}
+
+document.getElementById('type-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitTyped();
+});
+
+function endQuiz(timeUp) {
+  cancelAutoAdvance();
+  clearTimerIfRunning();
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('hidden');
+  document.getElementById('results-title').textContent = timeUp ? "Time's Up!" : 'Quiz Complete!';
+  document.getElementById('results-sub').innerHTML = setupSummaryText().replace(/<br>/g, ' &middot; ');
+  const total = sessionStats.total;
+  const correct = sessionStats.correct;
+  const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('res-score').textContent = `${correct} / ${total} (${accuracy}%)`;
+  document.getElementById('res-beststreak').textContent = String(sessionStats.bestStreak);
+}
+
+function restartSameSetup() {
+  startQuiz();
+}
+
+function goToSetupFromResults() {
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+  stepIndex = 0;
+  renderWizard();
+}
+function goToSetupFromQuiz() {
+  cancelAutoAdvance();
+  clearTimerIfRunning();
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+  stepIndex = 0;
+  renderWizard();
+}
+
+// Introspection helper (used by the automated test harness; harmless to ship).
+function __testState() {
+  return { setup, stepIndex, frozenSetup, sessionStats, timeRemaining, timerHandle, currentQ, answered, currentLevel, topicLevels, topicRotationIndex };
+}
+
+renderWizard();
+</script>
+</body>
+</html>

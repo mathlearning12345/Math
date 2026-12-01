@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistics Essentials Quiz</title>
+<style>
+:root{
+  --bg:#f7f6fa;--card:#ffffff;--card2:#f7f5fb;--border:#e4e1ec;
+  --accent:#6d5ef5;--accent-hover:#5a4bdc;--accent-soft:#efecfd;
+  --green:#2e9e5e;--green-bg:#edfaf3;--green-border:#a8e4c0;
+  --red:#d94f4f;--red-bg:#fdf0f0;--red-border:#f0b0b0;
+  --text:#1c1a22;--muted:#8a8594;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+  min-height:100vh;display:flex;justify-content:center;padding:16px 12px 60px;}
+.app{width:100%;max-width:640px;}
+.hidden{display:none !important;}
+
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:14px 0 12px;border-bottom:1px solid var(--border);margin-bottom:14px;}
+.hdr h1{font-size:1.05rem;font-weight:700;letter-spacing:-0.01em;}
+.stats{display:flex;gap:10px;font-size:0.78rem;color:var(--muted);}
+.stat strong{color:var(--text);font-weight:700;}
+
+/* ── SETUP WIZARD ─────────────────────────── */
+.wiz-dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px;}
+.wiz-dot{width:7px;height:7px;border-radius:50%;background:#e4e1ec;transition:background .15s;}
+.wiz-dot.done{background:var(--accent);}
+.wiz-dot.current{background:var(--accent);width:18px;border-radius:4px;}
+.wiz-crumb{font-size:.72rem;color:var(--muted);text-align:center;margin-bottom:18px;line-height:1.5;min-height:1.1em;}
+.setup-sec{margin-bottom:20px;}
+.setup-label{font-size:.72rem;font-weight:700;color:#999;letter-spacing:.06em;
+  text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:7px;}
+.step-num{display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;border-radius:50%;background:#ece9f3;color:#7a7488;
+  font-size:.68rem;font-weight:700;letter-spacing:0;}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.opt-grid.single{grid-template-columns:1fr;}
+.opt-card{background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:11px 12px;cursor:pointer;transition:border-color .12s,background .12s;user-select:none;
+  position:relative;}
+.opt-card:hover{border-color:#cfc9df;}
+.opt-card.sel{border-color:var(--accent);background:var(--accent-soft);}
+.opt-badge{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;
+  background:var(--accent);color:#fff;font-size:.7rem;font-weight:800;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+.opt-title{font-size:.85rem;font-weight:700;margin-bottom:2px;}
+.opt-card.sel .opt-title{color:var(--accent-hover);}
+
+.tog-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;user-select:none;}
+.tog-row.on{border-color:var(--accent);background:var(--accent-soft);}
+.tog-num{width:1.4em;font-weight:800;color:var(--accent);font-size:.9rem;text-align:right;flex:none;}
+.tog-text{flex:1;min-width:0;}
+.tog-switch{flex:none;width:40px;height:24px;border-radius:12px;background:#cfc9df;position:relative;transition:background .15s;}
+.tog-knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s;}
+.tog-row.on .tog-switch{background:var(--accent);}
+.tog-row.on .tog-knob{transform:translateX(16px);}
+.opt-num{color:var(--accent);font-weight:800;}
+.opt-desc{font-size:.72rem;color:var(--muted);line-height:1.35;}
+.setup-note{font-size:.75rem;color:var(--muted);font-style:italic;margin-top:6px;min-height:1px;}
+.wiz-foot{display:flex;flex-direction:column;gap:10px;}
+.wiz-nav-row{display:flex;gap:8px;align-items:center;}
+.back-btn{background:none;border:1px solid var(--border);border-radius:10px;color:var(--muted);
+  font-size:.85rem;font-weight:700;padding:12px 16px;cursor:pointer;}
+.back-btn:hover{border-color:#cfc9df;color:var(--text);}
+.continue-btn{flex:1;background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:12px;font-size:.9rem;font-weight:700;cursor:pointer;}
+.continue-btn:hover{background:var(--accent-hover);}
+.continue-btn:disabled{background:#cfc9df;cursor:default;}
+.wiz-review{margin-bottom:4px;}
+.review-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:9px 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+.review-row:last-child{border-bottom:none;}
+.review-row .rlabel{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.review-row .rvalue{font-weight:700;text-align:right;}
+.start-btn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:14px;font-size:.95rem;font-weight:700;cursor:pointer;}
+.start-btn:hover{background:var(--accent-hover);}
+
+/* ── QUIZ SCREEN ──────────────────────────── */
+.quiz-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;}
+.quiz-bar-btns{display:flex;gap:6px;}
+.setup-summary{font-size:.72rem;color:var(--muted);line-height:1.4;}
+.change-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);
+  font-size:.72rem;font-weight:700;padding:6px 10px;cursor:pointer;white-space:nowrap;}
+.change-btn:hover{border-color:#cfc9df;color:var(--text);}
+
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:18px 16px;margin-bottom:14px;}
+.topic-label{font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:.05em;
+  text-transform:uppercase;margin-bottom:10px;}
+.context-wrap{background:var(--card2);border-left:3px solid var(--accent);border-radius:6px;
+  padding:10px 12px;margin-bottom:10px;font-size:.85rem;line-height:1.5;color:var(--text);}
+.formula-wrap{font-size:.88rem;font-weight:700;margin-bottom:10px;text-align:center;}
+.prompt{font-size:.95rem;font-weight:600;text-align:center;line-height:1.4;margin-bottom:12px;}
+.expr-display{font-size:1.25rem;font-weight:700;text-align:center;line-height:1.6;
+  font-family:'Consolas',monospace;letter-spacing:.01em;padding:6px 4px;word-break:break-word;}
+.expr-display i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.words-display{font-size:1.05rem;font-weight:600;text-align:center;line-height:1.5;font-style:italic;}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  margin:0 .18em;font-size:.82em;line-height:1.15;position:relative;top:.08em;}
+.frac .fnum{border-bottom:1.6px solid currentColor;padding:0 .3em .1em;}
+.frac .fden{padding:.1em .3em 0;}
+.sqin{border-top:1.6px solid currentColor;padding:1px .15em 0;display:inline-block;}
+
+#answer-area{margin-bottom:14px;}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.choice-btn{background:var(--card);border:1.5px solid var(--border);border-radius:10px;
+  padding:13px 8px;font-size:.92rem;font-weight:700;cursor:pointer;text-align:center;
+  font-family:'Consolas',monospace;}
+.choice-btn i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.choice-btn:hover{border-color:#cfc9df;}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.ok{border-color:var(--green-border);background:var(--green-bg);color:var(--green);}
+.choice-btn.bad{border-color:var(--red-border);background:var(--red-bg);color:var(--red);}
+
+.type-row{display:flex;gap:8px;}
+.type-row input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:12px;
+  font-size:1rem;font-family:'Consolas',monospace;}
+.type-row input:focus{outline:none;border-color:var(--accent);}
+.type-hint{font-size:.72rem;color:var(--muted);margin-top:6px;}
+.submit-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;
+  padding:12px 18px;font-size:.9rem;font-weight:700;cursor:pointer;}
+.submit-btn:disabled{background:#cfc9df;cursor:default;}
+
+.feedback{display:none;background:var(--card2);border:1px solid var(--border);
+  border-radius:12px;padding:14px;margin-bottom:14px;}
+.fb-banner{font-size:.95rem;font-weight:700;margin-bottom:6px;}
+.fb-banner.ok{color:var(--green);}
+.fb-banner.err{color:var(--red);}
+.fb-answer{font-size:.9rem;font-weight:600;font-family:'Consolas',monospace;}
+.fb-answer i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.fb-steps{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.fb-steps-title{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.05em;margin-bottom:6px;}
+.fb-steps-list{padding-left:1.2em;}
+.fb-steps-list li{font-size:.84rem;line-height:1.55;margin-bottom:4px;font-family:'Consolas',monospace;}
+.fb-steps-list li i{font-style:italic;font-family:'Cambria Math','Segoe UI',serif;}
+.fb-steps-list li b{font-weight:700;}
+.next-btn{display:none;width:100%;background:var(--text);color:#fff;border:none;border-radius:10px;
+  padding:14px;font-size:.95rem;font-weight:700;cursor:pointer;}
+.next-btn:hover{opacity:.9;}
+
+/* ── RESULTS SCREEN ───────────────────────── */
+.results-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:22px 18px;text-align:center;}
+.results-title{font-size:1.3rem;font-weight:800;margin-bottom:4px;}
+.results-sub{font-size:.82rem;color:var(--muted);margin-bottom:18px;}
+.results-row{display:flex;justify-content:space-between;align-items:baseline;
+  padding:11px 0;border-bottom:1px solid var(--border);font-size:.9rem;text-align:left;}
+.results-row:last-child{border-bottom:none;}
+.results-btns{display:flex;flex-direction:column;gap:8px;margin-top:18px;}
+.results-btns .start-btn{margin:0;}
+.results-secondary{background:none;border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-size:.9rem;font-weight:700;padding:13px;cursor:pointer;}
+.results-secondary:hover{border-color:#cfc9df;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <h1>Statistics</h1>
+    <div class="stats">
+      <span class="stat hidden" id="stat-timer-wrap">&#9201;&nbsp;<strong id="stat-timer">0:00</strong></span>
+      <span class="stat hidden" id="stat-streak-wrap">&#9733;&nbsp;<strong id="stat-streak">0</strong></span>
+    </div>
+  </div>
+
+  <!-- ===================== SETUP SCREEN ===================== -->
+  <div id="setup-screen">
+    <div class="wiz-dots" id="wiz-dots"></div>
+    <div class="wiz-crumb" id="wiz-crumb"></div>
+
+    <div id="wiz-body"></div>
+
+    <div class="wiz-foot">
+      <div class="wiz-nav-row">
+        <button class="back-btn hidden" id="wiz-back" onclick="stepBack()">&larr; Back</button>
+        <button class="continue-btn hidden" id="wiz-continue" onclick="stepContinue()">Continue &rarr;</button>
+      </div>
+      <div id="review-block" class="hidden">
+        <div class="wiz-review" id="wiz-review"></div>
+        <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== QUIZ SCREEN ===================== -->
+  <div id="quiz-screen" class="hidden">
+    <div class="quiz-bar">
+      <div class="setup-summary" id="setup-summary"></div>
+      <div class="quiz-bar-btns">
+        <button class="change-btn" onclick="goToSetupFromQuiz()">Change</button>
+        <button class="change-btn" onclick="endQuiz(false)">Finish</button>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="topic-label" id="q-topic-label"></div>
+      <div class="context-wrap hidden" id="q-context"></div>
+      <div class="formula-wrap hidden" id="q-formula"></div>
+      <div class="prompt" id="q-prompt"></div>
+      <div class="expr-display hidden" id="q-expr"></div>
+      <div class="words-display hidden" id="q-words"></div>
+    </div>
+
+    <div id="answer-area">
+      <div class="choice-grid hidden" id="choice-grid"></div>
+      <div class="type-row hidden" id="type-row">
+        <input type="text" id="type-input" placeholder="Type your answer" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="submit-btn" id="type-submit" onclick="submitTyped()">Check</button>
+      </div>
+      <div class="type-hint hidden" id="type-hint">e.g. 5, 24%, 90°, or B</div>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <div class="fb-banner" id="fb-banner"></div>
+      <div class="fb-answer" id="fb-answer"></div>
+      <div class="fb-steps hidden" id="fb-steps"></div>
+    </div>
+
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question &rarr;</button>
+  </div>
+
+  <!-- ===================== RESULTS SCREEN ===================== -->
+  <div id="results-screen" class="hidden">
+    <div class="results-card">
+      <div class="results-title" id="results-title">Quiz Complete!</div>
+      <div class="results-sub" id="results-sub"></div>
+      <div class="results-row"><span class="rlabel">Score</span><span class="rvalue" id="res-score"></span></div>
+      <div class="results-row"><span class="rlabel">Best Streak</span><span class="rvalue" id="res-beststreak"></span></div>
+      <div class="results-btns">
+        <button class="start-btn" onclick="restartSameSetup()">Play Again</button>
+        <button class="results-secondary" onclick="goToSetupFromResults()">Change Setup</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =========================================================================
+// PURE LOGIC (expression engine, term builders, topic generators,
+// distractor generation) — tested independently via node before being
+// embedded here. See merged_logic.js / test_*.js in the build workspace.
+// =========================================================================
+</script>
+<script>
+// =========================================================================
+// Statistics quiz logic: 13 topics x 4 levels.
+// Every question is built from chosen whole numbers, so the answer, the
+// drawn chart / table and the worked steps all come from the same values.
+// Each drawing carries a data-stat attribute holding exactly the data drawn,
+// so tests can recompute the answer independently.
+// =========================================================================
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randChoice(arr) { return arr[randInt(0, arr.length - 1)]; }
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = randInt(0, i); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const MAX_APP_LEVEL = 3;
+function clampLevel(level) { return Math.max(0, Math.min(MAX_APP_LEVEL, Math.floor(level) || 0)); }
+
+const MINUS = '−';
+const sum = (a) => a.reduce((s, x) => s + x, 0);
+const mean = (a) => sum(a) / a.length;
+const sorted = (a) => a.slice().sort((x, y) => x - y);
+function medianOf(a) { const s = sorted(a), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
+function quartiles(a) {
+  const s = sorted(a), n = s.length, h = Math.floor(n / 2);
+  const lo = s.slice(0, h), hi = s.slice(n % 2 ? h + 1 : h);
+  return { q1: medianOf(lo), q3: medianOf(hi), med: medianOf(s), lo, hi };
+}
+const list = (a) => a.join(', ');
+const statAttr = (o) => JSON.stringify(o).replace(/"/g, '&quot;');
+
+// ---------- distractors ----------
+function numericWrongs(ans, candidates, allowNeg) {
+  const out = [];
+  const ok = (n) => Number.isInteger(n) && (allowNeg || n > 0) && n !== ans && !out.includes(n);
+  shuffle(candidates || []).forEach(n => { if (out.length < 3 && ok(n)) out.push(n); });
+  shuffle([ans + 1, ans - 1, ans + 2, ans - 2, ans * 2, ans + 3, ans - 3, ans + 5, ans + 10]).forEach(n => { if (out.length < 3 && ok(n)) out.push(n); });
+  let extra = ans + 4;
+  while (out.length < 3) { if (ok(extra)) out.push(extra); extra++; }
+  return out;
+}
+
+// ---------- question shells ----------
+function base(label, g) {
+  return { topicLabel: label, promptText: g.prompt, bodyHtml: g.body || '', context: g.context || '', formula: '', steps: g.steps, meta: g.meta || {} };
+}
+function buildNumeric(label, g) {
+  const fmt = g.fmt || String;
+  return Object.assign(base(label, g), {
+    answerKind: 'numeric', correct: { display: fmt(g.answer), checkStr: String(g.answer), numeric: g.answer },
+    distractorsHtml: numericWrongs(g.answer, g.wrong, g.allowNeg).map(fmt),
+  });
+}
+// g.options: array of plain-text strings in A, B, C... order; g.answer: letter. The options are
+// listed in the question body so they also show when the answer is typed.
+function buildChoice(label, g) {
+  const L = 'ABCDE';
+  const optHtml = '<div style="text-align:left;font-weight:600;font-size:.95rem;line-height:1.7;margin-top:8px">' +
+    g.options.map((t, i) => `<div><b>${L[i]}</b>&nbsp; ${t}</div>`).join('') + '</div>';
+  return Object.assign(base(label, Object.assign({}, g, { body: (g.body || '') + optHtml })), {
+    answerKind: 'choice', correct: { display: `${g.answer}`, checkStr: g.answer, values: [g.answer] },
+    fixedChoices: g.options.map((t, i) => ({ html: `${L[i]}`, correct: L[i] === g.answer })), distractorsHtml: [],
+  });
+}
+
+// =========================================================================
+// SVG drawing
+// =========================================================================
+const FONT = "font-family:'Segoe UI',system-ui,sans-serif";
+const COLS = ['#cdbff7', '#a8e0e0', '#f9d3b4', '#f5bdd6', '#b9d3f8', '#d3e8a6'];
+const BAR = '#6c5ce7';
+function svgOpen(W, H, stat, label) {
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" style="width:100%;max-width:880px;display:block;margin:0 auto;${FONT}" data-stat="${statAttr(stat)}">`;
+}
+// frame with horizontal grid + y labels; returns {s, X0, X1, Y, ph}
+function frame(W, H, o) {
+  const LM = o.LM || 80, RM = 30, TM = 24, BM = o.BM || 90;
+  const ph = H - TM - BM, pw = W - LM - RM;
+  const Y = (v) => TM + ph * (o.ymax - v) / (o.ymax - (o.ymin || 0));
+  let s = '';
+  for (let v = o.ymin || 0; v <= o.ymax; v += o.ys) {
+    s += `<line x1="${LM}" y1="${Y(v)}" x2="${LM + pw}" y2="${Y(v)}" stroke="#c9c7d6" stroke-width="1.5"/>`;
+    s += `<text x="${LM - 12}" y="${Y(v) + 8}" text-anchor="end" font-size="22" fill="currentColor">${v}</text>`;
+  }
+  s += `<line x1="${LM}" y1="${TM}" x2="${LM}" y2="${TM + ph}" stroke="currentColor" stroke-width="3"/><line x1="${LM}" y1="${Y(o.ymin || 0)}" x2="${LM + pw}" y2="${Y(o.ymin || 0)}" stroke="currentColor" stroke-width="3"/>`;
+  if (o.yTitle) s += `<text x="22" y="${TM + ph / 2}" text-anchor="middle" font-size="22" fill="currentColor" transform="rotate(-90 22 ${TM + ph / 2})">${o.yTitle}</text>`;
+  if (o.xTitle) s += `<text x="${LM + pw / 2}" y="${H - 10}" text-anchor="middle" font-size="22" fill="currentColor">${o.xTitle}</text>`;
+  return { s, LM, pw, TM, ph, Y, base: Y(o.ymin || 0) };
+}
+
+function columnGraph(cats, vals, ymax, ys, xTitle, yTitle) {
+  const W = 900, H = 420, f = frame(W, H, { ymax, ys, xTitle, yTitle });
+  const n = cats.length, slot = f.pw / n, bw = slot * 0.6;
+  let s = svgOpen(W, H, { type: 'column', cats, vals, ymax, ys }, 'Column graph') + f.s;
+  cats.forEach((c, i) => {
+    const x = f.LM + slot * i + (slot - bw) / 2, y = f.Y(vals[i]);
+    s += `<rect x="${x}" y="${y}" width="${bw}" height="${f.base - y}" fill="${BAR}"/>`;
+    s += `<text x="${x + bw / 2}" y="${f.base + 30}" text-anchor="middle" font-size="22" fill="currentColor">${c}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function lineGraph(labels, vals, ymax, ys, xTitle, yTitle) {
+  const W = 900, H = 420, f = frame(W, H, { ymax, ys, xTitle, yTitle });
+  const n = labels.length, slot = f.pw / n, X = (i) => f.LM + slot * (i + 0.5);
+  let s = svgOpen(W, H, { type: 'line', labels, vals, ymax, ys }, 'Line graph') + f.s;
+  labels.forEach((c, i) => {
+    s += `<line x1="${X(i)}" y1="${f.TM}" x2="${X(i)}" y2="${f.base}" stroke="#e3e1ec" stroke-width="1.5"/>`;
+    s += `<text x="${X(i)}" y="${f.base + 30}" text-anchor="middle" font-size="22" fill="currentColor">${c}</text>`;
+  });
+  s += `<polyline fill="none" stroke="${BAR}" stroke-width="5" stroke-linejoin="round" points="${vals.map((v, i) => `${X(i)},${f.Y(v)}`).join(' ')}"/>`;
+  vals.forEach((v, i) => { s += `<circle cx="${X(i)}" cy="${f.Y(v)}" r="9" fill="${BAR}"/>`; });
+  return s + '</svg>';
+}
+
+// histogram / frequency polygon over class boundaries b[0..n]
+function histogram(bounds, freqs, ymax, ys, xTitle) {
+  const W = 900, H = 420, f = frame(W, H, { ymax, ys, xTitle, yTitle: 'Frequency', LM: 80 });
+  const n = freqs.length, X = (v) => f.LM + f.pw * (v - bounds[0]) / (bounds[n] - bounds[0]);
+  let s = svgOpen(W, H, { type: 'hist', bounds, freqs, ymax, ys }, 'Frequency histogram') + f.s;
+  freqs.forEach((q, i) => { s += `<rect x="${X(bounds[i])}" y="${f.Y(q)}" width="${X(bounds[i + 1]) - X(bounds[i])}" height="${f.base - f.Y(q)}" fill="${BAR}" fill-opacity="0.85" stroke="#fff" stroke-width="3"/>`; });
+  bounds.forEach(b => { s += `<text x="${X(b)}" y="${f.base + 30}" text-anchor="middle" font-size="22" fill="currentColor">${b}</text>`; });
+  return s + '</svg>';
+}
+function polygon(bounds, freqs, ymax, ys, xTitle) {
+  const W = 900, H = 420, f = frame(W, H, { ymax, ys, xTitle, yTitle: 'Frequency', LM: 80 });
+  const n = freqs.length, w = bounds[1] - bounds[0];
+  const mids = freqs.map((_, i) => (bounds[i] + bounds[i + 1]) / 2);
+  const pts = [[mids[0] - w, 0]].concat(mids.map((m, i) => [m, freqs[i]]), [[mids[n - 1] + w, 0]]);
+  const lo = pts[0][0], hi = pts[pts.length - 1][0];
+  const X = (v) => f.LM + f.pw * (v - lo) / (hi - lo);
+  let s = svgOpen(W, H, { type: 'polygon', mids, freqs, ymax, ys }, 'Frequency polygon') + f.s;
+  pts.forEach(p => { s += `<line x1="${X(p[0])}" y1="${f.base}" x2="${X(p[0])}" y2="${f.base + 8}" stroke="currentColor" stroke-width="3"/><text x="${X(p[0])}" y="${f.base + 34}" text-anchor="middle" font-size="22" fill="currentColor">${p[0]}</text>`; });
+  s += `<polyline fill="none" stroke="${BAR}" stroke-width="5" stroke-linejoin="round" points="${pts.map(p => `${X(p[0])},${f.Y(p[1])}`).join(' ')}"/>`;
+  pts.forEach(p => { s += `<circle cx="${X(p[0])}" cy="${f.Y(p[1])}" r="9" fill="${BAR}"/>`; });
+  return s + '</svg>';
+}
+
+// dot plot: data is a list of integers
+function dotPlot(data, lo, hi, xTitle) {
+  const W = 900, LM = 50, pw = W - 2 * LM, X = (v) => LM + pw * (v - lo) / (hi - lo);
+  const counts = {}; data.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+  const maxc = Math.max(...Object.values(counts)), dot = 13, gap = 30;
+  const H = 40 + maxc * gap + 90, base = H - 80;
+  let s = svgOpen(W, H, { type: 'dot', data: sorted(data), lo, hi }, 'Dot plot');
+  s += `<line x1="${LM - 20}" y1="${base}" x2="${W - LM + 20}" y2="${base}" stroke="currentColor" stroke-width="3"/>`;
+  for (let v = lo; v <= hi; v++) s += `<line x1="${X(v)}" y1="${base}" x2="${X(v)}" y2="${base + 10}" stroke="currentColor" stroke-width="3"/><text x="${X(v)}" y="${base + 38}" text-anchor="middle" font-size="22" fill="currentColor">${v}</text>`;
+  Object.keys(counts).forEach(k => { for (let j = 0; j < counts[k]; j++) s += `<circle cx="${X(+k)}" cy="${base - 18 - j * gap}" r="${dot - 1}" fill="${BAR}"/>`; });
+  if (xTitle) s += `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="22" fill="currentColor">${xTitle}</text>`;
+  return s + '</svg>';
+}
+
+// stem and leaf (two-digit values)
+function stemLeaf(data, keyStem, keyLeaf) {
+  const s = sorted(data), stems = {};
+  s.forEach(v => { const st = Math.floor(v / 10); (stems[st] = stems[st] || []).push(v % 10); });
+  const lo = Math.floor(s[0] / 10), hi = Math.floor(s[s.length - 1] / 10);
+  let rows = '';
+  for (let st = lo; st <= hi; st++) rows += `<tr><td style="text-align:right;padding:2px 12px 2px 4px;border-right:3px solid currentColor;font-weight:700">${st}</td><td style="text-align:left;padding:2px 4px 2px 12px;letter-spacing:.35em">${(stems[st] || []).join('')}</td></tr>`;
+  return `<div data-stat="${statAttr({ type: 'stem', data: s })}"><table style="margin:0 auto;border-collapse:collapse;font-family:Consolas,monospace;font-size:1.3rem"><tr><th style="text-align:right;padding:2px 12px 6px 4px;border-right:3px solid currentColor">Stem</th><th style="text-align:left;padding:2px 4px 6px 12px">Leaf</th></tr>${rows}</table><div style="font-size:.85rem;font-weight:600;margin-top:8px">Key: ${keyStem} | ${keyLeaf} means ${keyStem * 10 + keyLeaf}</div></div>`;
+}
+
+// sector (pie) graph. labels: category names; texts: label shown on each sector ('?' hides one)
+function pie(names, shares, texts) {
+  const W = 900, H = 480, cx = 450, cy = 240, R = 200, tot = sum(shares);
+  let ang = -Math.PI / 2, s = svgOpen(W, H, { type: 'pie', names, shares, texts }, 'Sector graph');
+  names.forEach((nm, i) => {
+    const a2 = ang + 2 * Math.PI * shares[i] / tot, large = a2 - ang > Math.PI ? 1 : 0;
+    const x1 = cx + R * Math.cos(ang), y1 = cy + R * Math.sin(ang), x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+    s += `<path d="M${cx},${cy} L${x1},${y1} A${R},${R} 0 ${large} 1 ${x2},${y2} Z" fill="${COLS[i % COLS.length]}" stroke="#fff" stroke-width="4"/>`;
+    const mid = (ang + a2) / 2, lx = cx + R * 0.64 * Math.cos(mid), ly = cy + R * 0.64 * Math.sin(mid);
+    s += `<text x="${lx}" y="${ly - 4}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">${nm}</text><text x="${lx}" y="${ly + 22}" text-anchor="middle" font-size="22" fill="#1a1a1a">${texts[i]}</text>`;
+    ang = a2;
+  });
+  return s + '</svg>';
+}
+
+// divided bar graph: one bar split into segments. shares sum to `total`; showScale draws ticks 0..total
+function dividedBar(names, shares, texts, total, scaleLabel, showScale) {
+  const W = 900, H = showScale ? 190 : 140, LM = 40, pw = W - 2 * LM, y = 30, bh = 70, X = (v) => LM + pw * v / total;
+  let s = svgOpen(W, H, { type: 'divided', names, shares, texts, total }, 'Divided bar graph'), acc = 0;
+  names.forEach((nm, i) => {
+    s += `<rect x="${X(acc)}" y="${y}" width="${X(acc + shares[i]) - X(acc)}" height="${bh}" fill="${COLS[i % COLS.length]}" stroke="#fff" stroke-width="3"/>`;
+    const mx = (X(acc) + X(acc + shares[i])) / 2;
+    s += `<text x="${mx}" y="${y + 30}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a1a1a">${nm}</text><text x="${mx}" y="${y + 56}" text-anchor="middle" font-size="22" fill="#1a1a1a">${texts[i]}</text>`;
+    acc += shares[i];
+  });
+  if (showScale) {
+    const step = total / 10;
+    s += `<line x1="${LM}" y1="${y + bh + 14}" x2="${LM + pw}" y2="${y + bh + 14}" stroke="currentColor" stroke-width="3"/>`;
+    for (let v = 0; v <= total; v += step) s += `<line x1="${X(v)}" y1="${y + bh + 14}" x2="${X(v)}" y2="${y + bh + 24}" stroke="currentColor" stroke-width="3"/><text x="${X(v)}" y="${y + bh + 52}" text-anchor="middle" font-size="22" fill="currentColor">${v}</text>`;
+    if (scaleLabel) s += `<text x="${W - 6}" y="${H - 4}" text-anchor="end" font-size="20" fill="currentColor">${scaleLabel}</text>`;
+  }
+  return s + '</svg>';
+}
+
+function freqTableHtml(headX, xs, fs, opts) {
+  opts = opts || {};
+  const cell = 'border:2px solid #c9c7d6;padding:2px 16px;text-align:center;min-width:2.2em';
+  const hdr = 'border:2px solid #c9c7d6;padding:2px 16px;text-align:center;background:rgba(108,92,231,0.12)';
+  const c = (v) => (v === '?' ? `<td style="${cell};font-weight:bold;color:#6c5ce7">?</td>` : `<td style="${cell}">${v}</td>`);
+  return `<div data-stat="${statAttr({ type: 'freq', xs, fs })}"><table style="margin:0 auto;border-collapse:collapse"><tr><th style="${hdr}">${headX}</th>${xs.map(c).join('')}</tr><tr><th style="${hdr}">Frequency</th>${fs.map(c).join('')}</tr></table>${opts.total ? `<div style="font-size:.9rem;font-weight:600;margin-top:8px">Total frequency = ${opts.total}</div>` : ''}</div>`;
+}
+const dataBox = (a, label) => `<div data-stat="${statAttr({ type: 'list', data: a })}" style="font-weight:700;font-size:1.2rem;line-height:1.7">${label ? label + ': ' : ''}${list(a)}</div>`;
+
+// =========================================================================
+// 1. Measures of centre
+// =========================================================================
+function distinctList(n, lo, hi) { const a = []; while (a.length < n) a.push(randInt(lo, hi)); return a; }
+
+function genCentre(level) {
+  const T = 'Measures of Centre';
+  const kinds = [['mean', 'mode'], ['median', 'mean'], ['median', 'meanTable'], ['missing', 'newMean']][level];
+  const kind = randChoice(kinds);
+  if (kind === 'mean') {
+    for (let g = 0; g < 500; g++) {
+      const n = randChoice([4, 5]), m = randInt(4, 12), hi = level === 0 ? 12 : 20;
+      const a = distinctList(n - 1, 1, hi), last = n * m - sum(a);
+      if (last < 1 || last > hi) continue;
+      const data = shuffle(a.concat([last]));
+      return buildNumeric(T, { prompt: 'Find the mean of this data set.', body: dataBox(data), answer: m, wrong: [medianOf(data), sum(data), Math.round(sum(data) / (n + 1)), Math.max(...data)].filter(Number.isInteger),
+        steps: [`Add all the values: ${data.join(' + ')} = ${sum(data)}.`, `Divide by how many values there are (${n}): ${sum(data)} ${'÷'} ${n} = ${m}.`, `Answer: ${m}`], meta: { kind: 'mean', data } });
+    }
+  }
+  if (kind === 'mode') {
+    for (let g = 0; g < 500; g++) {
+      const n = randInt(7, 9), md = randInt(2, 9), a = [md, md, md];
+      while (a.length < n) a.push(randInt(1, 12));
+      const c = {}; a.forEach(v => { c[v] = (c[v] || 0) + 1; });
+      const top = Math.max(...Object.values(c)); if (Object.keys(c).filter(k => c[k] === top).length !== 1) continue;
+      const mode = +Object.keys(c).find(k => c[k] === top), data = shuffle(a);
+      return buildNumeric(T, { prompt: 'Find the mode of this data set.', body: dataBox(data), answer: mode, wrong: [medianOf(data), Math.max(...data), Math.min(...data), top].filter(Number.isInteger),
+        steps: [`The mode is the value that appears most often.`, `${mode} appears ${top} times, more than any other value.`, `Answer: ${mode}`], meta: { kind: 'mode', data } });
+    }
+  }
+  if (kind === 'median') {
+    for (let g = 0; g < 500; g++) {
+      const even = level >= 2, n = even ? randChoice([6, 8]) : randChoice([5, 7, 9]);
+      const data = distinctList(n, 1, level < 2 ? 20 : 30), med = medianOf(data);
+      if (!Number.isInteger(med) || (even && new Set(data).size < n - 1)) continue;
+      const s = sorted(data), mi = Math.floor(n / 2);
+      const steps = [`Put the values in order: ${s.join(', ')}.`];
+      if (even) steps.push(`There are ${n} values, so the median is halfway between the two middle values, ${s[mi - 1]} and ${s[mi]}: (${s[mi - 1]} + ${s[mi]}) ${'÷'} 2 = ${med}.`);
+      else steps.push(`There are ${n} values, so the median is the middle one (value number ${mi + 1}), which is ${med}.`);
+      steps.push(`Answer: ${med}`);
+      return buildNumeric(T, { prompt: 'Find the median of this data set.', body: dataBox(shuffle(data)), answer: med, wrong: [data[Math.floor(n / 2)], Math.round(mean(data)), s[mi - 1], Math.max(...data)].filter(Number.isInteger), steps, meta: { kind: 'median', data } });
+    }
+  }
+  if (kind === 'meanTable') {
+    for (let g = 0; g < 2000; g++) {
+      const xs = [1, 2, 3, 4, 5, 6].slice(0, randInt(4, 5)), fs = xs.map(() => randInt(1, 8)), n = sum(fs), tot = sum(xs.map((x, i) => x * fs[i]));
+      if (tot % n !== 0 || n > 30) continue;
+      const m = tot / n;
+      return buildNumeric(T, { prompt: 'Find the mean of this data set from its frequency table.', body: freqTableHtml('Score', xs, fs), answer: m, wrong: [Math.round(mean(xs)), xs[fs.indexOf(Math.max(...fs))], Math.round(n / xs.length)],
+        steps: [`Multiply each score by its frequency: ${xs.map((x, i) => `${x} × ${fs[i]} = ${x * fs[i]}`).join(', ')}.`, `Add them: ${xs.map((x, i) => x * fs[i]).join(' + ')} = ${tot}.`, `Add the frequencies: ${fs.join(' + ')} = ${n} values.`, `Mean = ${tot} ${'÷'} ${n} = ${m}.`, `Answer: ${m}`], meta: { kind: 'meanTable', xs, fs } });
+    }
+  }
+  if (kind === 'missing') {
+    for (let g = 0; g < 500; g++) {
+      const n = randChoice([4, 5, 6]), m = randInt(6, 15), a = distinctList(n - 1, 2, 24), last = n * m - sum(a);
+      if (last < 1 || last > 25) continue;
+      return buildNumeric(T, { prompt: `The mean of ${n} numbers is ${m}. ${n - 1} of them are shown. Find the missing number.`, body: dataBox(a, 'Known'), answer: last,
+        wrong: [m, sum(a) - n * m, n * m, last + m].filter(Number.isInteger),
+        steps: [`Total of all ${n} numbers = mean × ${n} = ${m} × ${n} = ${n * m}.`, `The known numbers add to ${sum(a)}.`, `Missing number = ${n * m} ${MINUS} ${sum(a)} = ${last}.`, `Answer: ${last}`], meta: { kind: 'missing', known: a, n, mean: m } });
+    }
+  }
+  // newMean
+  for (let g = 0; g < 1000; g++) {
+    const n = randInt(4, 7), m = randInt(8, 16), v = randInt(1, 40);
+    if ((n * m + v) % (n + 1) !== 0) continue;
+    const nm = (n * m + v) / (n + 1); if (nm === m) continue;
+    return buildNumeric(T, { prompt: `The mean of ${n} test scores is ${m}. Another score of ${v} is added. What is the new mean?`, answer: nm, wrong: [m, (m + v) / 2, n * m + v, v].filter(Number.isInteger),
+      steps: [`Total of the first ${n} scores = ${m} × ${n} = ${n * m}.`, `New total = ${n * m} + ${v} = ${n * m + v}, now with ${n + 1} scores.`, `New mean = ${n * m + v} ${'÷'} ${n + 1} = ${nm}.`, `Answer: ${nm}`], meta: { kind: 'newMean', n, mean: m, v } });
+  }
+  return genCentre(0);
+}
+
+// =========================================================================
+// 2. Measures of spread
+// =========================================================================
+function genSpread(level) {
+  const T = 'Measures of Spread';
+  if (level <= 1) {
+    const n = level === 0 ? 5 : randInt(7, 9), hi = level === 0 ? 15 : 60;
+    const data = distinctList(n, 1, hi), r = Math.max(...data) - Math.min(...data);
+    return buildNumeric(T, { prompt: 'Find the range of this data set.', body: dataBox(data), answer: r, wrong: [Math.max(...data), Math.min(...data), Math.round(mean(data)), r + 1],
+      steps: [`Range = highest value ${MINUS} lowest value.`, `Highest = ${Math.max(...data)}, lowest = ${Math.min(...data)}.`, `${Math.max(...data)} ${MINUS} ${Math.min(...data)} = ${r}.`, `Answer: ${r}`], meta: { kind: 'range', data } });
+  }
+  if (level === 3 && Math.random() < 0.4) {
+    for (let g = 0; g < 500; g++) {
+      const a = distinctList(6, 5, 40), b = distinctList(6, 5, 40), ra = Math.max(...a) - Math.min(...a), rb = Math.max(...b) - Math.min(...b);
+      if (ra === rb) continue;
+      const diff = Math.abs(ra - rb), bigger = rb > ra ? 'B' : 'A';
+      return buildNumeric(T, { prompt: `How much greater is the range of the data set with the larger range?`, body: dataBox(a, 'Set A') + dataBox(b, 'Set B'), answer: diff, wrong: [ra, rb, ra + rb, diff + 2],
+        steps: [`Range of A = ${Math.max(...a)} ${MINUS} ${Math.min(...a)} = ${ra}.`, `Range of B = ${Math.max(...b)} ${MINUS} ${Math.min(...b)} = ${rb}.`, `Set ${bigger} has the larger range. Difference = ${Math.max(ra, rb)} ${MINUS} ${Math.min(ra, rb)} = ${diff}.`, `Answer: ${diff}`], meta: { kind: 'rangeDiff', a, b } });
+    }
+  }
+  for (let g = 0; g < 2000; g++) {
+    const n = level === 2 ? randChoice([7, 8, 9, 10]) : randInt(9, 12), data = distinctList(n, 1, level === 2 ? 30 : 50);
+    const q = quartiles(data); if (!Number.isInteger(q.q1) || !Number.isInteger(q.q3) || !Number.isInteger(q.med) || new Set(data).size < n - 1) continue;
+    const iqr = q.q3 - q.q1, s = sorted(data); if (iqr < 2) continue;
+    return buildNumeric(T, { prompt: 'Find the interquartile range (IQR) of this data set.', body: dataBox(level === 2 ? s : shuffle(data)), answer: iqr, wrong: [s[n - 1] - s[0], q.q3, q.q1, iqr + 2, q.med],
+      steps: [`Put the values in order: ${s.join(', ')}.`, `The median splits the data into a lower half (${q.lo.join(', ')}) and an upper half (${q.hi.join(', ')})${n % 2 ? ', leaving out the middle value' : ''}.`, `Q1 = median of the lower half = ${q.q1}. Q3 = median of the upper half = ${q.q3}.`, `IQR = Q3 ${MINUS} Q1 = ${q.q3} ${MINUS} ${q.q1} = ${iqr}.`, `Answer: ${iqr}`], meta: { kind: 'iqr', data } });
+  }
+  return genSpread(1);
+}
+
+// =========================================================================
+// 3. Column graphs
+// =========================================================================
+const CAT_SETS = [
+  { title: 'Favourite pets', cats: ['Dog', 'Cat', 'Fish', 'Bird', 'Rabbit', 'Horse'], unit: 'students' },
+  { title: 'How students travel to school', cats: ['Walk', 'Bus', 'Car', 'Bike', 'Train', 'Scooter'], unit: 'students' },
+  { title: 'Favourite fruit', cats: ['Apple', 'Banana', 'Orange', 'Pear', 'Grape', 'Mango'], unit: 'people' },
+  { title: 'Favourite sport', cats: ['Soccer', 'Tennis', 'Netball', 'Swimming', 'Cricket', 'Rugby'], unit: 'students' },
+  { title: 'Books read in a term', cats: ['Anna', 'Ben', 'Cara', 'Dev', 'Ella', 'Finn'], unit: 'books' },
+];
+function genColumn(level) {
+  const T = 'Column Graphs';
+  const ys = [1, 2, 5, 10][level], k = randInt(4, 6), set = randChoice(CAT_SETS), cats = set.cats.slice(0, k);
+  for (let g = 0; g < 1000; g++) {
+    const maxMult = level === 0 ? 9 : 10;
+    const vals = cats.map(() => randInt(1, maxMult) * ys);
+    if (new Set(vals).size < 3) continue;
+    const ymax = (Math.ceil(Math.max(...vals) / ys / (level === 0 ? 1 : 1)) + 1) * ys;
+    const ymx = Math.max(ymax, ys * 4), svg = columnGraph(cats, vals, ymx, ys, 'Category', set.unit[0].toUpperCase() + set.unit.slice(1));
+    const i = randInt(0, k - 1);
+    if (level === 0) {
+      return buildNumeric(T, { prompt: `${set.title}. How many ${set.unit} chose ${cats[i]}?`, body: svg, answer: vals[i], wrong: [vals[i] + ys, vals[i] - ys, vals[(i + 1) % k]],
+        steps: [`Find ${cats[i]} along the bottom of the graph.`, `Go up to the top of its column, then across to the vertical scale.`, `The scale goes up in steps of ${ys}, and the column reaches ${vals[i]}.`, `Answer: ${vals[i]}`], meta: { kind: 'col-read', cats, vals, i } });
+    }
+    if (level === 1) {
+      let j = (i + randInt(1, k - 1)) % k; if (vals[i] === vals[j]) continue;
+      const hi = vals[i] > vals[j] ? i : j, lo = hi === i ? j : i, d = vals[hi] - vals[lo];
+      return buildNumeric(T, { prompt: `${set.title}. How many more ${set.unit} chose ${cats[hi]} than ${cats[lo]}?`, body: svg, answer: d, wrong: [vals[hi] + vals[lo], vals[hi], vals[lo], d + ys],
+        steps: [`${cats[hi]}: ${vals[hi]}.  ${cats[lo]}: ${vals[lo]}.`, `Subtract: ${vals[hi]} ${MINUS} ${vals[lo]} = ${d}.`, `Answer: ${d}`], meta: { kind: 'col-diff', cats, vals, hi, lo } });
+    }
+    if (level === 2) {
+      const t = sum(vals);
+      return buildNumeric(T, { prompt: `${set.title}. How many ${set.unit} were surveyed altogether?`, body: svg, answer: t, wrong: [t - ys, t + ys, Math.max(...vals), t + 2 * ys],
+        steps: [`Read every column: ${vals.join(', ')}.`, `Add them: ${vals.join(' + ')} = ${t}.`, `Answer: ${t}`], meta: { kind: 'col-total', cats, vals } });
+    }
+    const t = sum(vals);
+    if (Math.random() < 0.5 && t % k === 0) {
+      return buildNumeric(T, { prompt: `${set.title}. What is the mean number of ${set.unit} per category?`, body: svg, answer: t / k, wrong: [Math.max(...vals), Math.round(t / k) + ys, t, t / k - ys],
+        steps: [`Read every column: ${vals.join(', ')}.`, `Add them: ${t}.`, `Divide by the number of categories (${k}): ${t} ${'÷'} ${k} = ${t / k}.`, `Answer: ${t / k}`], meta: { kind: 'col-mean', cats, vals } });
+    }
+    if (t % 10 === 0 && vals[i] * 100 % t === 0) {
+      const p = vals[i] * 100 / t;
+      return buildNumeric(T, { prompt: `${set.title}. What percentage of the ${set.unit} chose ${cats[i]}? (Type the number only.)`, body: svg, answer: p, fmt: (n) => `${n}%`, wrong: [vals[i], p + 5, p - 5, p + 10],
+        steps: [`Total = ${vals.join(' + ')} = ${t}.`, `${cats[i]} = ${vals[i]}.`, `Percentage = ${vals[i]} ${'÷'} ${t} × 100 = ${p}%.`, `Answer: ${p}%`], meta: { kind: 'col-pct', cats, vals, i } });
+    }
+  }
+  return genColumn(level - 1 < 0 ? 0 : level - 1);
+}
+
+// =========================================================================
+// 4. Dot plots
+// =========================================================================
+function genDotData(level) {
+  for (let g = 0; g < 1000; g++) {
+    const lo = randInt(0, 6), span = randInt(7, 10), hi = lo + span;
+    const n = level === 3 ? randChoice([11, 13, 15]) : randInt(10, 16), data = [];
+    for (let i = 0; i < n; i++) data.push(Math.round(lo + (span / 2) + (randInt(-3, 3) + randInt(-3, 3)) * span / 8));
+    const c = {}; data.forEach(v => { if (v >= lo && v <= hi) c[v] = (c[v] || 0) + 1; });
+    if (data.some(v => v < lo || v > hi) || Math.max(...Object.values(c)) > 7 || Math.max(...Object.values(c)) < 3) continue;
+    return { data, lo, hi, c };
+  }
+  return { data: [3, 4, 4, 5, 5, 5, 6, 6, 7, 8], lo: 2, hi: 9, c: { 3: 1, 4: 2, 5: 3, 6: 2, 7: 1, 8: 1 } };
+}
+function genDotPlot(level) {
+  const T = 'Dot Plots';
+  for (let g = 0; g < 500; g++) {
+    const { data, lo, hi, c } = genDotData(level), n = data.length, svg = dotPlot(data, lo, hi, 'Score');
+    const top = Math.max(...Object.values(c)), modes = Object.keys(c).filter(k => c[k] === top);
+    if (level === 0) {
+      const v = +randChoice(Object.keys(c));
+      return buildNumeric(T, { prompt: `How many students scored ${v}?`, body: svg, answer: c[v], wrong: [v, c[v] + 1, c[v] - 1, n],
+        steps: [`Find ${v} on the number line.`, `Count the dots above ${v}.`, `There are ${c[v]} dots.`, `Answer: ${c[v]}`], meta: { kind: 'dot-count', data, v } });
+    }
+    if (level === 1) {
+      return buildNumeric(T, { prompt: 'How many values are in the data set altogether?', body: svg, answer: n, wrong: [n - 1, n + 1, hi - lo, Object.keys(c).length],
+        steps: [`Each dot is one value.`, `Count the dots above each number: ${Object.keys(c).map(k => c[k]).join(' + ')} = ${n}.`, `Answer: ${n}`], meta: { kind: 'dot-n', data } });
+    }
+    if (level === 2) {
+      if (modes.length !== 1) continue;
+      if (Math.random() < 0.5) {
+        const r = Math.max(...data) - Math.min(...data);
+        return buildNumeric(T, { prompt: 'What is the range of the scores?', body: svg, answer: r, wrong: [Math.max(...data), r + 1, r - 1, hi - lo],
+          steps: [`The highest dot is at ${Math.max(...data)} and the lowest is at ${Math.min(...data)}.`, `${Math.max(...data)} ${MINUS} ${Math.min(...data)} = ${r}.`, `Answer: ${r}`], meta: { kind: 'dot-range', data } });
+      }
+      return buildNumeric(T, { prompt: 'What is the mode of the scores?', body: svg, answer: +modes[0], wrong: [top, medianOf(data), Math.max(...data)].filter(Number.isInteger),
+        steps: [`The mode is the score with the most dots.`, `${modes[0]} has ${top} dots, the tallest stack.`, `Answer: ${modes[0]}`], meta: { kind: 'dot-mode', data } });
+    }
+    if (n % 2 === 1 && Math.random() < 0.6) {
+      const med = medianOf(data), s = sorted(data);
+      return buildNumeric(T, { prompt: 'What is the median of the scores?', body: svg, answer: med, wrong: [+modes[0], Math.round(mean(data)), Math.round((lo + hi) / 2), s[(n - 1) / 2 + 1]],
+        steps: [`There are ${n} dots. The median is the middle value, number ${(n + 1) / 2}.`, `Counting dots from the left: ${s.join(', ')}.`, `Value number ${(n + 1) / 2} is ${med}.`, `Answer: ${med}`], meta: { kind: 'dot-median', data } });
+    }
+    const k = randInt(lo + 2, hi - 2), cnt = data.filter(v => v > k).length; if (cnt === 0 || cnt === n) continue;
+    return buildNumeric(T, { prompt: `How many students scored more than ${k}?`, body: svg, answer: cnt, wrong: [data.filter(v => v >= k).length, n - cnt, cnt + 1],
+      steps: [`"More than ${k}" means the scores ${k + 1} and above (not ${k}).`, `Count the dots above ${Object.keys(c).filter(v => +v > k).join(', ')}: ${Object.keys(c).filter(v => +v > k).map(v => c[v]).join(' + ')} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'dot-gt', data, k } });
+  }
+  return genDotPlot(1);
+}
+
+// =========================================================================
+// 5. Stem and leaf plots
+// =========================================================================
+function genStemLeaf(level) {
+  const T = 'Stem and Leaf Plots';
+  for (let g = 0; g < 1000; g++) {
+    const n = level === 3 ? randChoice([12, 14, 16]) : level === 2 ? randChoice([11, 13, 15]) : randInt(10, 14);
+    const base = randInt(1, 4) * 10, data = [];
+    for (let i = 0; i < n; i++) data.push(randInt(base, base + randInt(30, 45)));
+    const s = sorted(data), st = Math.floor(s[0] / 10), en = Math.floor(s[n - 1] / 10);
+    if (en - st < 2 || en - st > 5) continue;
+    const ex = randChoice(s), kS = Math.floor(ex / 10), kL = ex % 10, body = stemLeaf(data, kS, kL);
+    const c = {}; data.forEach(v => { c[v] = (c[v] || 0) + 1; });
+    if (level === 0) {
+      const v = randChoice(s);
+      return buildNumeric(T, { prompt: `What value is shown by the leaf ${v % 10} in the row with stem ${Math.floor(v / 10)}?`, body, answer: v, wrong: [v % 10, Math.floor(v / 10), v + 1, v - 1].filter(x => x > 0),
+        steps: [`Use the key: the stem is the tens digit and the leaf is the ones digit.`, `Stem ${Math.floor(v / 10)} and leaf ${v % 10} makes ${v}.`, `Answer: ${v}`], meta: { kind: 'stem-read', data } });
+    }
+    if (level === 1) {
+      if (Math.random() < 0.5) return buildNumeric(T, { prompt: 'How many values are in the data set?', body, answer: n, wrong: [n - 1, n + 1, en - st + 1], steps: [`Each leaf is one value.`, `Count every leaf in every row: ${n}.`, `Answer: ${n}`], meta: { kind: 'stem-n', data } });
+      const top = Math.max(...Object.values(c)); const modes = Object.keys(c).filter(k => c[k] === top);
+      if (top < 2 || modes.length !== 1) continue;
+      return buildNumeric(T, { prompt: 'What is the mode?', body, answer: +modes[0], wrong: [s[0], s[n - 1], Math.floor(+modes[0] / 10), +modes[0] + 1],
+        steps: [`The mode is the value that appears most often.`, `${modes[0]} appears ${top} times (the leaf repeats in its row).`, `Answer: ${modes[0]}`], meta: { kind: 'stem-mode', data } });
+    }
+    if (level === 2) {
+      if (Math.random() < 0.5) { const r = s[n - 1] - s[0]; return buildNumeric(T, { prompt: 'What is the range?', body, answer: r, wrong: [s[n - 1], r + 1, r - 10, s[0]].filter(x => x > 0), steps: [`Smallest value = ${s[0]} (first leaf in the first row).`, `Largest value = ${s[n - 1]} (last leaf in the last row).`, `Range = ${s[n - 1]} ${MINUS} ${s[0]} = ${r}.`, `Answer: ${r}`], meta: { kind: 'stem-range', data } }); }
+      const med = medianOf(data);
+      if (!Number.isInteger(med)) continue;
+      return buildNumeric(T, { prompt: 'What is the median?', body, answer: med, wrong: [s[Math.floor(n / 2)], s[Math.floor(n / 2) + 1], Math.round(mean(data)), s[n - 1]].filter(Number.isInteger),
+        steps: [`The values in order are already in the plot: ${s.join(', ')}.`, `There are ${n} values, so the median is the middle one (number ${(n + 1) / 2}).`, `It is ${med}.`, `Answer: ${med}`], meta: { kind: 'stem-median', data } });
+    }
+    const med = medianOf(data);
+    if (n % 2 === 0 && Number.isInteger(med) && Math.random() < 0.55) {
+      return buildNumeric(T, { prompt: 'What is the median?', body, answer: med, wrong: [s[n / 2], s[n / 2 - 1] + 1, Math.round(mean(data)), s[n / 2 + 1]],
+        steps: [`The values in order: ${s.join(', ')}.`, `There are ${n} values, so the median is halfway between values ${n / 2} and ${n / 2 + 1}, which are ${s[n / 2 - 1]} and ${s[n / 2]}.`, `(${s[n / 2 - 1]} + ${s[n / 2]}) ${'÷'} 2 = ${med}.`, `Answer: ${med}`], meta: { kind: 'stem-median', data } });
+    }
+    const k = randChoice([s[Math.floor(n / 3)], s[Math.floor(n / 2)]]), cnt = data.filter(v => v > k).length;
+    if (cnt === 0) continue;
+    return buildNumeric(T, { prompt: `How many values are greater than ${k}?`, body, answer: cnt, wrong: [data.filter(v => v >= k).length, n - cnt, cnt + 1, cnt - 1],
+      steps: [`Look for leaves bigger than ${k}.`, `The values greater than ${k} are: ${s.filter(v => v > k).join(', ')}.`, `That is ${cnt} values.`, `Answer: ${cnt}`], meta: { kind: 'stem-gt', data, k } });
+  }
+  return genStemLeaf(1);
+}
+
+// =========================================================================
+// 6. Line graphs
+// =========================================================================
+const SERIES = [
+  { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], xTitle: 'Day', yTitle: 'Temperature (°C)', unit: '°C', what: 'the temperature' },
+  { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], xTitle: 'Month', yTitle: 'Sales ($)', unit: ' dollars', what: 'sales' },
+  { labels: ['9am', '10am', '11am', '12pm', '1pm', '2pm'], xTitle: 'Time', yTitle: 'Visitors', unit: ' visitors', what: 'the number of visitors' },
+  { labels: ['2019', '2020', '2021', '2022', '2023', '2024'], xTitle: 'Year', yTitle: 'Students', unit: ' students', what: 'the number of students' },
+];
+function genLine(level) {
+  const T = 'Line Graphs';
+  const S = randChoice(SERIES), ys = level === 0 ? randChoice([1, 2]) : randChoice([2, 5, 10]), k = level === 0 ? 5 : 6;
+  const labels = S.labels.slice(0, k);
+  for (let g = 0; g < 1000; g++) {
+    let v = randInt(2, 6) * ys; const vals = [v];
+    for (let i = 1; i < k; i++) { v = Math.max(ys, Math.min(10 * ys, v + randInt(-3, 3) * ys)); vals.push(v); }
+    if (new Set(vals).size < 4) continue;
+    const ymx = Math.max(Math.ceil(Math.max(...vals) / ys) * ys + ys, 4 * ys), svg = lineGraph(labels, vals, ymx, ys, S.xTitle, S.yTitle), i = randInt(0, k - 1);
+    if (level === 0) {
+      return buildNumeric(T, { prompt: `What was the value at ${labels[i]}?`, body: svg, answer: vals[i], wrong: [vals[i] + ys, vals[i] - ys, vals[(i + 1) % k]],
+        steps: [`Find ${labels[i]} along the bottom.`, `Go up to the point on the line, then across to the vertical scale.`, `The value is ${vals[i]}.`, `Answer: ${vals[i]}`], meta: { kind: 'line-read', labels, vals, i } });
+    }
+    if (level === 1) {
+      const a = randInt(0, k - 2), b = randInt(a + 1, k - 1), d = Math.abs(vals[b] - vals[a]); if (d === 0) continue;
+      const word = vals[b] > vals[a] ? 'increase' : 'decrease';
+      return buildNumeric(T, { prompt: `What was the ${word} from ${labels[a]} to ${labels[b]}?`, body: svg, answer: d, wrong: [vals[a], vals[b], vals[a] + vals[b], d + ys],
+        steps: [`At ${labels[a]} the value is ${vals[a]}. At ${labels[b]} it is ${vals[b]}.`, `The ${word} is ${Math.max(vals[a], vals[b])} ${MINUS} ${Math.min(vals[a], vals[b])} = ${d}.`, `Answer: ${d}`], meta: { kind: 'line-change', labels, vals, a, b } });
+    }
+    if (level === 2) {
+      let best = 0, bi = -1; for (let j = 1; j < k; j++) if (vals[j] - vals[j - 1] > best) { best = vals[j] - vals[j - 1]; bi = j; }
+      const ties = vals.filter((x, j) => j > 0 && vals[j] - vals[j - 1] === best).length;
+      if (best <= 0 || ties !== 1) continue;
+      return buildNumeric(T, { prompt: 'What was the largest increase between two points that are next to each other?', body: svg, answer: best, wrong: [Math.max(...vals) - Math.min(...vals), best + ys, best - ys, Math.max(...vals)],
+        steps: [`Work out the change between each pair of neighbouring points: ${vals.slice(1).map((x, j) => x - vals[j]).map(x => (x < 0 ? MINUS + (-x) : '+' + x)).join(', ')}.`, `The largest increase is ${best} (from ${labels[bi - 1]} to ${labels[bi]}).`, `Answer: ${best}`], meta: { kind: 'line-maxinc', labels, vals } });
+    }
+    const t = sum(vals);
+    if (t % k !== 0) continue;
+    return buildNumeric(T, { prompt: `What is the mean of the ${k} values shown on the graph?`, body: svg, answer: t / k, wrong: [Math.max(...vals), Math.min(...vals), t / k + ys, t / k - ys],
+      steps: [`Read each point: ${vals.join(', ')}.`, `Add them: ${t}.`, `Divide by ${k}: ${t} ${'÷'} ${k} = ${t / k}.`, `Answer: ${t / k}`], meta: { kind: 'line-mean', labels, vals } });
+  }
+  return genLine(0);
+}
+
+// =========================================================================
+// 7. Sector graphs
+// =========================================================================
+const PIE_SETS = [
+  ['Pizza', 'Pasta', 'Burgers', 'Salad', 'Sushi'], ['Maths', 'English', 'Science', 'Art', 'PE'], ['Red', 'Blue', 'Green', 'Yellow', 'Pink'], ['Cars', 'Buses', 'Bikes', 'Trains', 'Walkers'],
+];
+function pieShares(k) {          // multiples of 5 percent, each >= 10
+  for (let g = 0; g < 1000; g++) { const sh = []; let left = 100; for (let i = 0; i < k - 1; i++) { const v = randInt(2, 8) * 5; sh.push(v); left -= v; } if (left >= 10 && left <= 40) { sh.push(left); return sh; } }
+  return [30, 25, 20, 15, 10].slice(0, k - 1).concat([100 - [30, 25, 20, 15, 10].slice(0, k - 1).reduce((a, b) => a + b, 0)]);
+}
+function genSector(level) {
+  const T = 'Sector Graphs';
+  const names = randChoice(PIE_SETS), k = randInt(4, 5), nm = names.slice(0, k);
+  if (level === 0) {
+    const sh = pieShares(k), i = randInt(0, k - 1), texts = sh.map((v, j) => (j === i ? '?' : v + '%'));
+    return buildNumeric(T, { prompt: `The sector graph shows survey results. What percentage does ${nm[i]} represent? (Type the number only.)`, body: pie(nm, sh, texts), answer: sh[i], fmt: (n) => `${n}%`, wrong: [100 - sh[i], sum(sh) - sh[i], sh[i] + 5, sh[i] - 5],
+      steps: [`All the sectors together make 100%.`, `The other sectors add to ${sum(sh) - sh[i]}%.`, `${nm[i]} = 100 ${MINUS} ${sum(sh) - sh[i]} = ${sh[i]}%.`, `Answer: ${sh[i]}%`], meta: { kind: 'pie-missing', shares: sh, i } });
+  }
+  if (level === 1) {
+    const sh = pieShares(k), i = randInt(0, k - 1), N = randChoice([40, 60, 80, 100, 120, 200]), cnt = N * sh[i] / 100;
+    return buildNumeric(T, { prompt: `${N} people were surveyed. How many people chose ${nm[i]}?`, body: pie(nm, sh, sh.map(v => v + '%')), answer: cnt, wrong: [sh[i], N - cnt, cnt + 5, N / 10],
+      steps: [`${nm[i]} is ${sh[i]}% of ${N} people.`, `${sh[i]}% of ${N} = ${sh[i]} ${'÷'} 100 × ${N} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'pie-count', shares: sh, i, N } });
+  }
+  if (level === 2) {
+    for (let g = 0; g < 500; g++) {
+      const T0 = randChoice([24, 30, 36, 40, 45, 60, 72, 90]), sh = [];
+      let left = T0; for (let j = 0; j < k - 1; j++) { const v = randInt(Math.ceil(T0 / 10), Math.floor(T0 / 3.5)); sh.push(v); left -= v; }
+      if (left < Math.ceil(T0 / 10) || left > T0 / 2) continue; sh.push(left);
+      const i = randInt(0, k - 1), ang = sh[i] * 360 / T0; if (!Number.isInteger(ang)) continue;
+      return buildNumeric(T, { prompt: `The sector graph shows how ${T0} people voted. What angle should the sector for ${nm[i]} be? (Type the number of degrees.)`, body: pie(nm, sh, sh.map(v => v + ' people')), answer: ang, fmt: (n) => `${n}°`, wrong: [sh[i], Math.round(sh[i] / T0 * 100), ang + 10, 360 / T0],
+        steps: [`The whole circle is 360° and represents all ${T0} people.`, `Each person is ${360} ${'÷'} ${T0} = ${360 / T0}°.`, `${nm[i]}: ${sh[i]} × ${360 / T0} = ${ang}°.`, `Answer: ${ang}°`], meta: { kind: 'pie-angle', shares: sh, i, total: T0 } });
+    }
+  }
+  for (let g = 0; g < 500; g++) {
+    const sh = pieShares(k), angs = sh.map(v => v * 3.6), i = randInt(0, k - 1);
+    if (!angs.every(Number.isInteger)) continue;
+    if (Math.random() < 0.5) {
+      const N = randChoice([20, 40, 60, 100, 120, 200]), cnt = N * angs[i] / 360;
+      if (!Number.isInteger(cnt)) continue;
+      return buildNumeric(T, { prompt: `${N} people were surveyed. How many people chose ${nm[i]}?`, body: pie(nm, sh, angs.map(a => a + '°')), answer: cnt, wrong: [angs[i], N - cnt, cnt + 2, Math.round(angs[i] / 10)],
+        steps: [`${nm[i]} has ${angs[i]}° of the 360° circle.`, `Fraction = ${angs[i]} ${'÷'} 360 of ${N} people.`, `${angs[i]} ${'÷'} 360 × ${N} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'pie-angcount', shares: sh, angs, i, N } });
+    }
+    return buildNumeric(T, { prompt: `What percentage of the people chose ${nm[i]}? (Type the number only.)`, body: pie(nm, sh, angs.map(a => a + '°')), answer: sh[i], fmt: (n) => `${n}%`, wrong: [angs[i], Math.round(angs[i] / 10), sh[i] + 5, sh[i] - 5],
+      steps: [`${nm[i]} has ${angs[i]}° of the 360° circle.`, `Percentage = ${angs[i]} ${'÷'} 360 × 100 = ${sh[i]}%.`, `Answer: ${sh[i]}%`], meta: { kind: 'pie-angpct', shares: sh, angs, i } });
+  }
+  return genSector(1);
+}
+
+// =========================================================================
+// 8. Divided bar graphs
+// =========================================================================
+function genDivided(level) {
+  const T = 'Divided Bar Graphs';
+  const names = randChoice(PIE_SETS), k = randInt(3, 5), nm = names.slice(0, k);
+  const sh = []; for (let g = 0; g < 1000; g++) { sh.length = 0; let left = 100; for (let i = 0; i < k - 1; i++) { const v = randInt(2, 7) * 5; sh.push(v); left -= v; } if (left >= 10 && left <= 40) { sh.push(left); break; } if (g === 999) { sh.length = 0; sh.push(40, 30, 30); nm.length = 3; } }
+  const kk = sh.length, i = randInt(0, kk - 1);
+  if (level === 0) {
+    return buildNumeric(T, { prompt: `The divided bar graph shows 100% of the results. What percentage is ${nm[i]}? (Type the number only.)`, body: dividedBar(nm.slice(0, kk), sh, sh.map((v, j) => (j === i ? '?' : v + '%')), 100, '', false), answer: sh[i], fmt: (n) => `${n}%`, wrong: [100 - sh[i], sum(sh) - sh[i], sh[i] + 5, sh[i] - 5],
+      steps: [`The whole bar is 100%.`, `The other segments add to ${sum(sh) - sh[i]}%.`, `${nm[i]} = 100 ${MINUS} ${sum(sh) - sh[i]} = ${sh[i]}%.`, `Answer: ${sh[i]}%`], meta: { kind: 'bar-missing', shares: sh, i } });
+  }
+  if (level === 1) {
+    let acc = 0; for (let j = 0; j < i; j++) acc += sh[j];
+    return buildNumeric(T, { prompt: `Use the scale to find the percentage of the bar that is ${nm[i]}. (Type the number only.)`, body: dividedBar(nm.slice(0, kk), sh, sh.map(() => ''), 100, 'Percent (%)', true), answer: sh[i], fmt: (n) => `${n}%`, wrong: [acc + sh[i], acc, sh[i] + 5, sh[i] - 5, sh[i] + 10],
+      steps: [`${nm[i]} starts at ${acc} and ends at ${acc + sh[i]} on the scale.`, `Length = ${acc + sh[i]} ${MINUS} ${acc} = ${sh[i]}.`, `Answer: ${sh[i]}%`], meta: { kind: 'bar-scale', shares: sh, i } });
+  }
+  if (level === 2) {
+    const N = randChoice([40, 60, 80, 100, 120, 200, 300]), cnt = N * sh[i] / 100;
+    return buildNumeric(T, { prompt: `${N} people were surveyed. How many people chose ${nm[i]}?`, body: dividedBar(nm.slice(0, kk), sh, sh.map(v => v + '%'), 100, '', false), answer: cnt, wrong: [sh[i], N - cnt, cnt + 5, N / 10],
+      steps: [`${nm[i]} is ${sh[i]}% of ${N}.`, `${sh[i]} ${'÷'} 100 × ${N} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'bar-count', shares: sh, i, N } });
+  }
+  const N = randChoice([20, 40, 60, 80, 100, 120, 200]), cnts = sh.map(v => N * v / 100);
+  return buildNumeric(T, { prompt: `The divided bar graph shows the number of people (${N} in total). What percentage chose ${nm[i]}? (Type the number only.)`, body: dividedBar(nm.slice(0, kk), cnts, cnts.map(v => v + ''), N, '', false), answer: sh[i], fmt: (n) => `${n}%`, wrong: [cnts[i], sh[i] + 5, sh[i] - 5, Math.round(100 / N)],
+    steps: [`${nm[i]}: ${cnts[i]} out of ${N} people.`, `Percentage = ${cnts[i]} ${'÷'} ${N} × 100 = ${sh[i]}%.`, `Answer: ${sh[i]}%`], meta: { kind: 'bar-pct', counts: cnts, i, N } });
+}
+
+// =========================================================================
+// 9. Samples
+// =========================================================================
+const SAMPLE_BANK = [
+  { ctx: 'A council wants to know whether residents support a new library.', good: 'Choose 100 names at random from the list of all residents.', bad: ['Ask 100 people who are leaving the existing library.', 'Ask the first 100 people who reply to a post on the council website.', 'Ask the council employees.'] },
+  { ctx: 'A school wants to know how students travel to school.', good: 'Use a computer to pick 60 students at random from the school roll.', bad: ['Ask 60 students who arrive on the first bus.', 'Ask the 60 students in Year 7.', 'Ask only students who play on the school soccer team.'] },
+  { ctx: 'A company wants to know if customers are happy with its mobile phones.', good: 'Randomly select 200 customers from its sales records.', bad: ['Email only customers who left a five-star review.', 'Ask 200 people at the company\'s head office.', 'Ask customers who returned a faulty phone.'] },
+  { ctx: 'A radio station wants to know the favourite music of people in a town.', good: 'Phone 150 people chosen at random from the town\'s phone list.', bad: ['Ask people at a rock concert.', 'Ask people who call in to the radio station.', 'Ask 150 teenagers at the shopping centre.'] },
+  { ctx: 'A farmer wants to estimate how many apples in an orchard are bruised.', good: 'Pick 50 apples at random from trees across the whole orchard.', bad: ['Pick 50 apples from the lowest branches.', 'Pick 50 apples from the tree nearest the gate.', 'Pick the 50 biggest apples.'] },
+];
+const BIAS_BANK = [
+  { text: 'A survey about healthy eating is given only to people leaving a gym.', ans: 'The sample is made up only of people who are likely to be healthy.', wrong: ['The sample is too large.', 'The sample was chosen at random.', 'Everyone in the population was surveyed.'] },
+  { text: 'To find the most popular sport in a school, only the students in the soccer team are asked.', ans: 'Soccer team members are more likely to choose soccer, so the sample is not representative.', wrong: ['The sample is a census.', 'Only students in the team have an opinion.', 'There is nothing wrong with this sample.'] },
+  { text: 'A TV show asks viewers to vote by phone about a new law.', ans: 'Only viewers who feel strongly choose to take part, so the sample is self-selected.', wrong: ['Phone calls cost too much.', 'Everyone in the country was asked.', 'The sample is random.'] },
+  { text: 'To find how tall Year 9 students are, a survey measures only the basketball players.', ans: 'Basketball players tend to be taller than other students, so the sample is biased.', wrong: ['Heights cannot be measured.', 'The sample is too small to be fair.', 'Basketball players are a random sample.'] },
+  { text: 'A café owner asks only the customers who are sitting in the café at 7am about opening hours.', ans: 'Early customers do not represent customers who come at other times.', wrong: ['7am is a random time.', 'The owner should ask no one.', 'Customers do not know about opening hours.'] },
+];
+function genSamples(level) {
+  const T = 'Samples';
+  if (level === 0) {
+    const pop = randChoice([300, 480, 600, 800, 1200, 2500]), n = randChoice([20, 30, 40, 50, 60, 100]), who = randChoice(['students', 'residents', 'workers']), askPop = Math.random() < 0.5;
+    return buildNumeric(T, { prompt: askPop ? `A survey asks ${n} of the ${pop} ${who} at a place. What is the size of the population?` : `A survey asks ${n} of the ${pop} ${who} at a place. What is the size of the sample?`, answer: askPop ? pop : n, wrong: askPop ? [n, pop - n, pop + n, pop / 2] : [pop, pop - n, n * 2, n + 10],
+      steps: [`The population is everyone in the group: ${pop} ${who}.`, `The sample is the smaller group who are actually asked: ${n} ${who}.`, `Answer: ${askPop ? pop : n}`], meta: { kind: 'sample-size', pop, n, askPop } });
+  }
+  if (level === 1) {
+    const b = randChoice(SAMPLE_BANK), opts = shuffle([b.good].concat(b.bad)), ans = 'ABCD'[opts.indexOf(b.good)];
+    return buildChoice(T, { prompt: 'Which method would give a random sample?', context: b.ctx, options: opts, answer: ans,
+      steps: [`In a random sample, everyone in the population has an equal chance of being chosen.`, `Option ${ans} chooses people by chance from the whole group.`, `The other options choose people from one place or one type of person, so some people have no chance of being picked.`, `Answer: ${ans}`], meta: { kind: 'sample-random', good: b.good, options: opts } });
+  }
+  if (level === 2) {
+    const b = randChoice(BIAS_BANK), opts = shuffle([b.ans].concat(b.wrong)), ans = 'ABCD'[opts.indexOf(b.ans)];
+    return buildChoice(T, { prompt: 'Why might this sample give biased results?', context: b.text, options: opts, answer: ans,
+      steps: [`A biased sample does not represent the whole population.`, `Look at who is being asked and whether everyone has a fair chance.`, `The correct reason is option ${ans}: ${b.ans}`, `Answer: ${ans}`], meta: { kind: 'sample-bias', ans: b.ans, options: opts } });
+  }
+  for (let g = 0; g < 500; g++) {
+    const n = randChoice([20, 25, 40, 50, 100]), x = randInt(2, n / 2), mult = randChoice([4, 5, 6, 8, 10, 12, 20, 25]), pop = n * mult;
+    return buildNumeric(T, { prompt: `In a random sample of ${n} students, ${x} walk to school. There are ${pop} students altogether. Estimate how many walk to school.`, answer: x * mult, wrong: [x, pop - x * mult, x * mult + n, Math.round(x / n * 100)],
+      steps: [`Fraction in the sample who walk = ${x} out of ${n}.`, `The population is ${pop} ${'÷'} ${n} = ${mult} times bigger than the sample.`, `Estimate = ${x} × ${mult} = ${x * mult}.`, `Answer: ${x * mult}`], meta: { kind: 'sample-estimate', n, x, pop } });
+  }
+}
+
+// =========================================================================
+// 10. Distributions
+// =========================================================================
+const SHAPES = [
+  { key: 'sym', name: 'Symmetric', pat: [1, 3, 6, 8, 6, 3, 1] },
+  { key: 'right', name: 'Skewed to the right (positively skewed)', pat: [8, 7, 5, 3, 2, 1, 1] },
+  { key: 'left', name: 'Skewed to the left (negatively skewed)', pat: [1, 1, 2, 3, 5, 7, 8] },
+  { key: 'bi', name: 'Bimodal (two peaks)', pat: [6, 3, 1, 1, 2, 5, 7] },
+];
+function shapeFreqs(sh) {
+  for (let g = 0; g < 200; g++) {
+    const pat = sh.pat.map((v, i) => (sh.key === 'sym' ? v : Math.max(1, v + randInt(-1, 0)))), s = sh.key === 'sym' ? [pat[0], pat[1], pat[2], pat[3], pat[2], pat[1], pat[0]] : pat;
+    const m = Math.max(...s); if (m <= 9) return s;
+  }
+  return sh.pat;
+}
+function shapeData(freqs, lo) { const d = []; freqs.forEach((f, i) => { for (let j = 0; j < f; j++) d.push(lo + i); }); return d; }
+function genDistribution(level) {
+  const T = 'Distributions';
+  if (level <= 1) {
+    const sh = randChoice(SHAPES), f = shapeFreqs(sh), lo = randInt(1, 6), opts = shuffle(SHAPES.map(s => s.name)), ans = 'ABCD'[opts.indexOf(sh.name)];
+    let body;
+    if (level === 0) body = dotPlot(shapeData(f, lo), lo, lo + 6, 'Score');
+    else { const bounds = []; for (let i = 0; i <= 7; i++) bounds.push(lo * 10 + i * 10); body = histogram(bounds, f, 10, 2, 'Score'); }
+    return buildChoice(T, { prompt: 'Which description best fits the shape of this distribution?', body, options: opts, answer: ans,
+      steps: [`Look at where the highest part of the graph is and where the tail is.`, sh.key === 'sym' ? `The two halves look like mirror images, so it is symmetric.` : sh.key === 'bi' ? `There are two separate peaks, so it is bimodal.` : sh.key === 'right' ? `Most values are at the low end and the tail stretches to the right, so it is skewed to the right.` : `Most values are at the high end and the tail stretches to the left, so it is skewed to the left.`, `Answer: ${ans}`], meta: { kind: 'dist-shape', shape: sh.key, freqs: f, options: opts } });
+  }
+  if (level === 2) {
+    for (let g = 0; g < 500; g++) {
+      const sh = randChoice(SHAPES.slice(0, 3)), f = shapeFreqs(sh), lo = randInt(1, 6), data = shapeData(f, lo), mn = mean(data), md = medianOf(data);
+      const rel = Math.abs(mn - md) < 0.01 ? 'equal' : mn > md ? 'mean' : 'median';
+      if ((sh.key === 'sym' && rel !== 'equal') || (sh.key === 'right' && rel !== 'mean') || (sh.key === 'left' && rel !== 'median')) continue;
+      if (sh.key !== 'sym' && Math.abs(mn - md) < 0.2) continue;
+      const opts = ['The mean is greater than the median.', 'The median is greater than the mean.', 'The mean and the median are equal.', 'It is impossible to tell.'];
+      const ans = rel === 'mean' ? 'A' : rel === 'median' ? 'B' : 'C';
+      return buildChoice(T, { prompt: 'Which statement about the mean and the median is correct for this data?', body: dotPlot(data, lo, lo + 6, 'Score'), options: opts, answer: ans,
+        steps: [`Skewed data is pulled towards its tail, and the mean is pulled more than the median.`, `The mean here is ${Math.round(mn * 100) / 100} and the median is ${md}.`, rel === 'equal' ? `For symmetric data, the mean and median are the same.` : rel === 'mean' ? `The tail is on the right (high values), so the mean is greater than the median.` : `The tail is on the left (low values), so the mean is less than the median.`, `Answer: ${ans}`], meta: { kind: 'dist-meanmedian', data, rel, options: opts } });
+    }
+  }
+  for (let g = 0; g < 500; g++) {
+    const lo = randInt(1, 5), core = [], n = randInt(10, 14);
+    for (let i = 0; i < n; i++) core.push(lo + randInt(0, 3) + randInt(0, 2));
+    const out = Math.max(...core) + randInt(5, 7), data = core.concat([out]);
+    if (out - lo > 16) continue;
+    const c = {}; core.forEach(v => { c[v] = (c[v] || 0) + 1; }); if (Math.max(...Object.values(c)) > 7) continue;
+    return buildNumeric(T, { prompt: 'One value is far away from the rest of the data. What is the value of this outlier?', body: dotPlot(data, lo, out + 1, 'Score'), answer: out, wrong: [Math.max(...core), Math.round(mean(core)), out - 1, out + 1].filter(x => x !== out),
+      steps: [`An outlier is a value that is much higher or lower than the rest.`, `Most values are between ${Math.min(...core)} and ${Math.max(...core)}, with a big gap before ${out}.`, `Answer: ${out}`], meta: { kind: 'dist-outlier', data, out } });
+  }
+  return genDistribution(0);
+}
+
+// =========================================================================
+// 11. Frequency tables
+// =========================================================================
+function genFrequency(level) {
+  const T = 'Frequency Tables';
+  for (let g = 0; g < 2000; g++) {
+    const k = randInt(4, 6), xs = [1, 2, 3, 4, 5, 6].slice(0, k), fs = xs.map(() => randInt(1, 9)), n = sum(fs), top = Math.max(...fs), i = randInt(0, k - 1);
+    const lbl = 'Score';
+    if (level === 0) return buildNumeric(T, { prompt: `How many students scored ${xs[i]}?`, body: freqTableHtml(lbl, xs, fs), answer: fs[i], wrong: [xs[i], fs[i] + 1, fs[i] - 1, n],
+      steps: [`Find ${xs[i]} in the top row.`, `The frequency underneath is ${fs[i]}.`, `Answer: ${fs[i]}`], meta: { kind: 'freq-read', xs, fs, i } });
+    if (level === 1) return buildNumeric(T, { prompt: `The total frequency is ${n}. Find the missing frequency.`, body: freqTableHtml(lbl, xs, fs.map((v, j) => (j === i ? '?' : v)), { total: n }), answer: fs[i], wrong: [n, n - fs[i], sum(fs) - fs[i] + 1, xs[i]],
+      steps: [`The frequencies must add to ${n}.`, `The known frequencies add to ${n - fs[i]}.`, `Missing = ${n} ${MINUS} ${n - fs[i]} = ${fs[i]}.`, `Answer: ${fs[i]}`], meta: { kind: 'freq-missing', xs, fs, i, total: n } });
+    if (level === 2) {
+      if (Math.random() < 0.5) {
+        const kk = randInt(2, k - 1), cnt = sum(fs.filter((_, j) => xs[j] > kk));
+        return buildNumeric(T, { prompt: `How many students scored more than ${kk}?`, body: freqTableHtml(lbl, xs, fs), answer: cnt, wrong: [sum(fs.filter((_, j) => xs[j] >= kk)), n - cnt, cnt + 1],
+          steps: [`"More than ${kk}" means the scores ${xs.filter(x => x > kk).join(', ')}.`, `Add their frequencies: ${fs.filter((_, j) => xs[j] > kk).join(' + ')} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'freq-gt', xs, fs, k: kk } });
+      }
+      if (fs.filter(v => v === top).length !== 1) continue;
+      return buildNumeric(T, { prompt: 'What is the mode (the most common score)?', body: freqTableHtml(lbl, xs, fs), answer: xs[fs.indexOf(top)], wrong: [top, xs[fs.indexOf(top)] + 1, xs[k - 1]],
+        steps: [`The mode is the score with the highest frequency.`, `The highest frequency is ${top}, at score ${xs[fs.indexOf(top)]}.`, `Answer: ${xs[fs.indexOf(top)]}`], meta: { kind: 'freq-mode', xs, fs } });
+    }
+    const tot = sum(xs.map((x, j) => x * fs[j])); if (tot % n !== 0 || n > 36) continue;
+    return buildNumeric(T, { prompt: 'Find the mean score.', body: freqTableHtml(lbl, xs, fs), answer: tot / n, wrong: [Math.round(mean(xs)), xs[fs.indexOf(top)], Math.round(n / k), tot],
+      steps: [`Multiply score by frequency: ${xs.map((x, j) => `${x}×${fs[j]}=${x * fs[j]}`).join(', ')}.`, `Add: ${tot}. Total frequency: ${n}.`, `Mean = ${tot} ${'÷'} ${n} = ${tot / n}.`, `Answer: ${tot / n}`], meta: { kind: 'freq-mean', xs, fs } });
+  }
+  return genFrequency(0);
+}
+
+// =========================================================================
+// 12. Frequency histograms and 13. polygons
+// =========================================================================
+function groupedData(level, wantTotals) {
+  for (let g = 0; g < 2000; g++) {
+    const w = randChoice([5, 10]), k = randInt(4, 6), start = randChoice([10, 20, 30]), bounds = []; for (let i = 0; i <= k; i++) bounds.push(start + i * w);
+    const freqs = []; for (let i = 0; i < k; i++) freqs.push(randInt(1, 12));
+    const n = sum(freqs); if (wantTotals && ![20, 25, 40, 50].includes(n)) continue;
+    const top = Math.max(...freqs); if (freqs.filter(v => v === top).length !== 1) continue;
+    const ys = top > 10 ? 2 : 1; return { bounds, freqs, w, k, n, top, ymax: Math.ceil((top + 1) / ys) * ys, ys };
+  }
+  return { bounds: [0, 10, 20, 30, 40], freqs: [3, 8, 6, 3], w: 10, k: 4, n: 20, top: 8, ymax: 10, ys: 1 };
+}
+const cls = (b, i) => `${b[i]} to less than ${b[i + 1]}`;
+function genHistogram(level) {
+  const T = 'Frequency Histograms';
+  const D = groupedData(level, level === 3), { bounds, freqs, k, n, top } = D, svg = histogram(bounds, freqs, D.ymax, D.ys, 'Score'), i = randInt(0, k - 1);
+  if (level === 0) return buildNumeric(T, { prompt: `What is the frequency of the class ${cls(bounds, i)}?`, body: svg, answer: freqs[i], wrong: [freqs[i] + 1, freqs[i] - 1, bounds[i], n],
+    steps: [`Find the column that starts at ${bounds[i]} and ends at ${bounds[i + 1]}.`, `Read the height of the column on the vertical axis.`, `The frequency is ${freqs[i]}.`, `Answer: ${freqs[i]}`], meta: { kind: 'hist-read', bounds, freqs, i } });
+  if (level === 1) return buildNumeric(T, { prompt: 'How many values are in the data set altogether?', body: svg, answer: n, wrong: [n + 1, n - 1, top, k],
+    steps: [`Read the height of every column: ${freqs.join(', ')}.`, `Add them: ${freqs.join(' + ')} = ${n}.`, `Answer: ${n}`], meta: { kind: 'hist-total', bounds, freqs } });
+  if (level === 2) {
+    if (Math.random() < 0.5) {
+      const j = randInt(1, k - 1), cnt = sum(freqs.slice(0, j));
+      return buildNumeric(T, { prompt: `How many values are less than ${bounds[j]}?`, body: svg, answer: cnt, wrong: [sum(freqs.slice(0, j + 1)), n - cnt, freqs[j - 1], cnt + 1],
+        steps: [`Values less than ${bounds[j]} are in the classes that end at or before ${bounds[j]}.`, `Add: ${freqs.slice(0, j).join(' + ')} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'hist-lt', bounds, freqs, j } });
+    }
+    const j = randInt(1, k - 1), cnt = sum(freqs.slice(j));
+    return buildNumeric(T, { prompt: `How many values are ${bounds[j]} or more?`, body: svg, answer: cnt, wrong: [sum(freqs.slice(j + 1)), n - cnt, freqs[j], cnt + 1],
+      steps: [`Values of ${bounds[j]} or more are in the classes that start at ${bounds[j]} or later.`, `Add: ${freqs.slice(j).join(' + ')} = ${cnt}.`, `Answer: ${cnt}`], meta: { kind: 'hist-ge', bounds, freqs, j } });
+  }
+  const mi = freqs.indexOf(top);
+  if (Math.random() < 0.5 && (freqs[i] * 100) % n === 0) {
+    const p = freqs[i] * 100 / n;
+    return buildNumeric(T, { prompt: `What percentage of the data is in the class ${cls(bounds, i)}? (Type the number only.)`, body: svg, answer: p, fmt: (x) => `${x}%`, wrong: [freqs[i], p + 5, p - 5, p + 10],
+      steps: [`Total frequency = ${freqs.join(' + ')} = ${n}.`, `Frequency of the class = ${freqs[i]}.`, `Percentage = ${freqs[i]} ${'÷'} ${n} × 100 = ${p}%.`, `Answer: ${p}%`], meta: { kind: 'hist-pct', bounds, freqs, i } });
+  }
+  const mid = (bounds[mi] + bounds[mi + 1]) / 2;
+  if (!Number.isInteger(mid)) return genHistogram(3);
+  return buildNumeric(T, { prompt: 'What is the midpoint of the modal class (the class with the highest frequency)?', body: svg, answer: mid, wrong: [bounds[mi], bounds[mi + 1], top, mid + 5],
+    steps: [`The modal class has the tallest column: ${cls(bounds, mi)}.`, `Midpoint = (${bounds[mi]} + ${bounds[mi + 1]}) ${'÷'} 2 = ${mid}.`, `Answer: ${mid}`], meta: { kind: 'hist-modalmid', bounds, freqs } });
+}
+function genPolygon(level) {
+  const T = 'Frequency Polygons';
+  for (let g = 0; g < 500; g++) {
+    const D = groupedData(level, false), { bounds, freqs, k, n, top } = D, mids = freqs.map((_, i) => (bounds[i] + bounds[i + 1]) / 2);
+    if (!mids.every(Number.isInteger)) continue;
+    const svg = polygon(bounds, freqs, D.ymax, D.ys, 'Score (class midpoints)'), i = randInt(0, k - 1);
+    if (level === 0) return buildNumeric(T, { prompt: `What is the frequency when the class midpoint is ${mids[i]}?`, body: svg, answer: freqs[i], wrong: [freqs[i] + 1, freqs[i] - 1, mids[i], n],
+      steps: [`Find ${mids[i]} on the horizontal axis.`, `Go up to the point on the polygon, then across to the vertical scale.`, `The frequency is ${freqs[i]}.`, `Answer: ${freqs[i]}`], meta: { kind: 'poly-read', mids, freqs, i } });
+    if (level === 1) return buildNumeric(T, { prompt: 'Which class midpoint has the highest frequency?', body: svg, answer: mids[freqs.indexOf(top)], wrong: [top, mids[(freqs.indexOf(top) + 1) % k], mids[freqs.indexOf(top)] + 5, mids[0]],
+      steps: [`The highest point of the polygon is the modal class.`, `Its peak is at ${mids[freqs.indexOf(top)]}, with frequency ${top}.`, `Answer: ${mids[freqs.indexOf(top)]}`], meta: { kind: 'poly-peak', mids, freqs } });
+    if (level === 2) return buildNumeric(T, { prompt: 'How many values are in the data set altogether? (The two end points at frequency 0 add nothing.)', body: svg, answer: n, wrong: [n + 1, n - 1, top, sum(freqs) + k],
+      steps: [`Read the frequency at each class midpoint: ${freqs.join(', ')}.`, `Add them: ${freqs.join(' + ')} = ${n}.`, `Answer: ${n}`], meta: { kind: 'poly-total', mids, freqs } });
+    const tot = sum(mids.map((m, j) => m * freqs[j])); if (tot % n !== 0) continue;
+    return buildNumeric(T, { prompt: 'Estimate the mean of the data using the class midpoints.', body: svg, answer: tot / n, wrong: [mids[freqs.indexOf(top)], Math.round(mean(mids)), Math.round(tot / k), tot / n + 5].filter(Number.isInteger),
+      steps: [`Multiply each midpoint by its frequency: ${mids.map((m, j) => `${m}×${freqs[j]}=${m * freqs[j]}`).join(', ')}.`, `Add: ${tot}. Total frequency: ${n}.`, `Estimated mean = ${tot} ${'÷'} ${n} = ${tot / n}.`, `Answer: ${tot / n}`], meta: { kind: 'poly-mean', mids, freqs } });
+  }
+  return genPolygon(1);
+}
+
+// =========================================================================
+// Registry + API
+// =========================================================================
+const TOPIC_CONFIG = {
+  centre:       { label: 'Measures of Centre', blurb: 'Mean, median and mode', build: genCentre },
+  spread:       { label: 'Measures of Spread', blurb: 'Range and interquartile range', build: genSpread },
+  column:       { label: 'Column Graphs', blurb: 'Read and use column graphs', build: genColumn },
+  dot:          { label: 'Dot Plots', blurb: 'Counts, mode, median and range', build: genDotPlot },
+  stem:         { label: 'Stem and Leaf Plots', blurb: 'Read, order and summarise', build: genStemLeaf },
+  line:         { label: 'Line Graphs', blurb: 'Values, change and trends', build: genLine },
+  sector:       { label: 'Sector Graphs', blurb: 'Percentages, counts and angles', build: genSector },
+  divided:      { label: 'Divided Bar Graphs', blurb: 'One bar split into parts', build: genDivided },
+  samples:      { label: 'Samples', blurb: 'Samples, populations and bias', build: genSamples },
+  distribution: { label: 'Distributions', blurb: 'Shape, skew and outliers', build: genDistribution },
+  frequency:    { label: 'Frequency Tables', blurb: 'Read and use frequencies', build: genFrequency },
+  histogram:    { label: 'Frequency Histograms', blurb: 'Grouped data in columns', build: genHistogram },
+  polygon:      { label: 'Frequency Polygons', blurb: 'Grouped data as a line graph', build: genPolygon },
+};
+const TOPIC_ORDER = ['centre', 'spread', 'column', 'dot', 'stem', 'line', 'sector', 'divided', 'samples', 'distribution', 'frequency', 'histogram', 'polygon'];
+
+function generateQuestion(topicKey, level) {
+  const q = TOPIC_CONFIG[topicKey].build(clampLevel(level));
+  if (q.fixedChoices) return Object.assign({}, q, { choices: q.fixedChoices });
+  const objs = [{ html: q.correct.display, correct: true }].concat(q.distractorsHtml.slice(0, 3).map(h => ({ html: h, correct: false })));
+  return Object.assign({}, q, { choices: shuffle(objs) });
+}
+
+// ---------- typed answers ----------
+function checkTypedAnswer(userInput, q) {
+  const raw = String(userInput || '').trim();
+  if (!raw) return false;
+  const s = raw.toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, ' ');
+  if (q.answerKind === 'numeric') {
+    const m = s.replace(/,/g, '').match(/^\$?\s*(-?\d+(?:\.\d+)?)\s*(?:%|°|degrees|deg|percent)?\s*[a-z ]*$/);
+    return !!m && Math.abs(parseFloat(m[1]) - q.correct.numeric) < 1e-9;
+  }
+  if (q.answerKind === 'choice') {
+    const mm = s.match(/^(?:(?:option|answer)\s*)?([a-e])$/);
+    return !!mm && mm[1].toUpperCase() === q.correct.checkStr;
+  }
+  return false;
+}
+
+</script>
+<script>
+// =========================================================================
+// UI GLUE
+// =========================================================================
+
+const TOPIC_ORDER_UI = TOPIC_ORDER;
+
+let setup = { topic: ['centre'], answer: 'mc', timer: 'none' };
+
+const STEP_ORDER = ['topic', 'answer', 'timer'];
+const STEP_META = {
+  topic: {
+    title: 'Choose Topics', multi: true,
+    options: TOPIC_ORDER_UI.map(k => ({ key: k, title: TOPIC_CONFIG[k].label, desc: TOPIC_CONFIG[k].blurb })),
+  },
+  answer: {
+    title: 'Answer Method', multi: false,
+    options: [
+      { key: 'mc', title: 'Multiple Choice', desc: 'Pick from 4 options' },
+      { key: 'type', title: 'Typed Answer', desc: 'Type your own answer' },
+    ],
+  },
+  timer: {
+    title: 'Timer', multi: false,
+    options: [
+      { key: 'none', title: 'No Timer', desc: 'Untimed practice' },
+      { key: 'm2', title: '2 Minutes', desc: 'Quick sprint' },
+      { key: 'm5', title: '5 Minutes', desc: 'Standard round' },
+      { key: 'm10', title: '10 Minutes', desc: 'Longer session' },
+    ],
+  },
+};
+const TIMER_SECONDS = { none: null, m2: 120, m5: 300, m10: 600 };
+
+let stepIndex = 0;
+
+function activeSteps() { return STEP_ORDER; }
+
+function isStepValid(stepName) {
+  const meta = STEP_META[stepName];
+  if (meta.multi) return setup[stepName].length >= 1;
+  return !!setup[stepName];
+}
+
+function selectOption(stepName, key) {
+  const meta = STEP_META[stepName];
+  if (meta.multi) {
+    const arr = setup[stepName];
+    const idx = arr.indexOf(key);
+    if (idx >= 0) arr.splice(idx, 1); else arr.push(key);
+    if (stepName === 'topic') arr.sort((a, b) => TOPIC_ORDER.indexOf(a) - TOPIC_ORDER.indexOf(b));
+  } else {
+    setup[stepName] = key;
+  }
+  renderWizard();
+}
+
+function stepContinue() {
+  const steps = activeSteps();
+  const stepName = steps[stepIndex];
+  if (!isStepValid(stepName)) return;
+  stepIndex++; // may reach steps.length, which renderWizard treats as the review screen
+  renderWizard();
+}
+function stepBack() {
+  if (stepIndex > 0) { stepIndex--; renderWizard(); }
+}
+
+function optLabel(stepName, key) {
+  if (stepName === 'topic') return TOPIC_CONFIG[key].label;
+  const opt = STEP_META[stepName].options.find(o => o.key === key);
+  return opt ? opt.title : key;
+}
+
+function renderWizard() {
+  const steps = activeSteps();
+  const body = document.getElementById('wiz-body');
+  const dotsEl = document.getElementById('wiz-dots');
+  const crumbEl = document.getElementById('wiz-crumb');
+  const backBtn = document.getElementById('wiz-back');
+  const continueBtn = document.getElementById('wiz-continue');
+  const reviewBlock = document.getElementById('review-block');
+
+  const atReview = stepIndex >= steps.length;
+
+  dotsEl.innerHTML = steps.map((s, i) => {
+    let cls = 'wiz-dot';
+    if (i < stepIndex || atReview) cls += ' done';
+    else if (i === stepIndex) cls += ' current';
+    return `<span class="${cls}"></span>`;
+  }).join('') + `<span class="wiz-dot${atReview ? ' current' : ''}"></span>`;
+
+  if (atReview) {
+    crumbEl.textContent = 'Review your setup';
+    body.innerHTML = '';
+    backBtn.classList.remove('hidden');
+    continueBtn.classList.add('hidden');
+    reviewBlock.classList.remove('hidden');
+    const rows = [
+      ['Topics', setup.topic.map(k => `${TOPIC_ORDER.indexOf(k) + 1}. ${optLabel('topic', k)}`).join('<br>')],
+      ['Answer Method', optLabel('answer', setup.answer)],
+      ['Timer', optLabel('timer', setup.timer)],
+    ];
+    document.getElementById('wiz-review').innerHTML = rows.map(([label, value]) =>
+      `<div class="review-row"><span class="rlabel">${label}</span><span class="rvalue">${value}</span></div>`
+    ).join('');
+    return;
+  }
+
+  reviewBlock.classList.add('hidden');
+  const stepName = steps[stepIndex];
+  const meta = STEP_META[stepName];
+  crumbEl.textContent = `Step ${stepIndex + 1} of ${steps.length}: ${meta.title}`;
+
+  const isSel = (key) => meta.multi ? setup[stepName].includes(key) : setup[stepName] === key;
+  const gridClass = meta.options.length <= 2 || stepName === 'answer' || stepName === 'topic' ? 'opt-grid single' : 'opt-grid';
+  body.innerHTML = `
+    <div class="setup-sec">
+      <div class="setup-label"><span class="step-num">${stepIndex + 1}</span>${meta.title}</div>
+      <div class="${gridClass}">
+        ${stepName === 'topic' ? meta.options.map(o => {
+          const on = isSel(o.key);
+          const n = TOPIC_ORDER.indexOf(o.key) + 1;
+          return `
+          <div class="tog-row${on ? ' on' : ''}" role="switch" aria-checked="${on}" tabindex="0" onclick="selectOption('topic','${o.key}')" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();selectOption('topic','${o.key}')}">
+            <span class="tog-num">${n}.</span>
+            <div class="tog-text"><div class="opt-title">${o.title}</div></div>
+          </div>`;
+        }).join('') : meta.options.map(o => {
+          const selected = isSel(o.key);
+          const orderNum = (stepName === 'topic' && selected) ? setup.topic.indexOf(o.key) + 1 : null;
+          return `
+          <div class="opt-card${selected ? ' sel' : ''}" onclick="selectOption('${stepName}','${o.key}')">
+            ${orderNum ? `<span class="opt-badge">${orderNum}</span>` : ''}
+            <div class="opt-title">${orderNum ? `<span class="opt-num">${orderNum}.</span> ` : ''}${o.title}</div>
+            <div class="opt-desc">${o.desc}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="setup-note">${meta.multi ? 'Select one or more. Questions go through your chosen topics in number order.' : ''}</div>
+    </div>
+  `;
+
+  backBtn.classList.toggle('hidden', stepIndex === 0);
+  continueBtn.classList.remove('hidden');
+  continueBtn.disabled = !isStepValid(stepName);
+}
+
+// ---------------- Quiz state & flow ----------------
+let sessionStats = { total: 0, correct: 0, bestStreak: 0, streak: 0 };
+let timerHandle = null;
+let timeRemaining = 0;
+let currentQ = null;
+let answered = false;
+let frozenSetup = null;
+
+function clearTimerIfRunning() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+}
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, '0')}`;
+}
+function tickTimer() {
+  timeRemaining--;
+  document.getElementById('stat-timer').textContent = formatTime(Math.max(0, timeRemaining));
+  if (timeRemaining <= 0) { clearTimerIfRunning(); endQuiz(true); }
+}
+
+function setupSummaryText() {
+  const topicNames = frozenSetup.topic.map(k => `${TOPIC_ORDER.indexOf(k) + 1}. ${TOPIC_CONFIG[k].label}`).join(', ');
+  return `${topicNames}<br>${optLabel('answer', frozenSetup.answer)}`;
+}
+
+// ---- Adaptive difficulty ----
+// Every topic has its own level, 0 (easiest) to 3 (hardest), following the
+// worksheet's order. Three correct answers in a row on a topic move it up one
+// level; a wrong answer moves it back down one, so a student who keeps
+// missing easier questions stays at the easier level.
+const MAX_LEVEL = 3;
+const LEVEL_UP_STREAK = 3;
+let topicLevels = {};
+let topicStreaks = {};
+let currentTopicKey = null;
+let currentLevel = 0;   // level of the topic just asked
+function levelFor(topicKey) { return topicLevels[topicKey] || 0; }
+function adjustLevelAfterAnswer(ok) {
+  const k = currentTopicKey;
+  if (!k) return;
+  let lvl = levelFor(k), st = topicStreaks[k] || 0;
+  if (ok) {
+    st++;
+    if (st >= LEVEL_UP_STREAK) { lvl = Math.min(lvl + 1, MAX_LEVEL); st = 0; }
+  } else {
+    lvl = Math.max(lvl - 1, 0); st = 0;
+  }
+  topicLevels[k] = lvl; topicStreaks[k] = st; currentLevel = lvl;
+}
+
+// ---- Topic rotation ----
+// Questions cycle through the selected topics in the order they were
+// selected (topic "1" asked first), looping back to the start.
+let topicRotationIndex = 0;
+function nextTopicForQuestion() {
+  const t = frozenSetup.topic;
+  const topic = t[topicRotationIndex % t.length];
+  topicRotationIndex++;
+  return topic;
+}
+
+function startQuiz() {
+  cancelAutoAdvance();
+  frozenSetup = JSON.parse(JSON.stringify(setup));
+  sessionStats = { total: 0, correct: 0, bestStreak: 0, streak: 0 };
+  currentLevel = 0;
+  topicLevels = {}; topicStreaks = {}; currentTopicKey = null;
+  topicRotationIndex = 0;
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  document.getElementById('setup-summary').innerHTML = setupSummaryText();
+
+  const timerStatWrap = document.getElementById('stat-timer-wrap');
+  clearTimerIfRunning();
+  const secs = TIMER_SECONDS[frozenSetup.timer];
+  if (secs) {
+    timeRemaining = secs;
+    timerStatWrap.classList.remove('hidden');
+    document.getElementById('stat-timer').textContent = formatTime(timeRemaining);
+    timerHandle = setInterval(tickTimer, 1000);
+  } else {
+    timerStatWrap.classList.add('hidden');
+  }
+  document.getElementById('stat-streak-wrap').classList.remove('hidden');
+  document.getElementById('stat-streak').textContent = '0';
+
+  nextQuestion();
+}
+
+function nextQuestion() {
+  cancelAutoAdvance();
+  answered = false;
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const topicKey = nextTopicForQuestion();
+  currentTopicKey = topicKey;
+  currentLevel = levelFor(topicKey);
+  currentQ = generateQuestion(topicKey, currentLevel);
+
+  document.getElementById('q-topic-label').textContent = currentQ.topicLabel;
+
+  const contextEl = document.getElementById('q-context');
+  if (currentQ.context) { contextEl.innerHTML = currentQ.context; contextEl.classList.remove('hidden'); }
+  else contextEl.classList.add('hidden');
+
+  const formulaEl = document.getElementById('q-formula');
+  if (currentQ.formula) { formulaEl.innerHTML = currentQ.formula; formulaEl.classList.remove('hidden'); }
+  else formulaEl.classList.add('hidden');
+
+  document.getElementById('q-prompt').textContent = currentQ.promptText;
+
+  const exprEl = document.getElementById('q-expr');
+  const wordsEl = document.getElementById('q-words');
+  if (currentQ.topicLabel === 'Words to Expressions') {
+    wordsEl.innerHTML = currentQ.bodyHtml;
+    wordsEl.classList.remove('hidden');
+    exprEl.classList.add('hidden');
+  } else if (currentQ.bodyHtml) {
+    exprEl.innerHTML = currentQ.bodyHtml;
+    exprEl.classList.remove('hidden');
+    wordsEl.classList.add('hidden');
+  } else {
+    exprEl.classList.add('hidden');
+    wordsEl.classList.add('hidden');
+  }
+
+  renderAnswerArea();
+}
+
+function renderAnswerArea() {
+  const choiceGrid = document.getElementById('choice-grid');
+  const typeRow = document.getElementById('type-row');
+  const typeHint = document.getElementById('type-hint');
+  const typeInput = document.getElementById('type-input');
+
+  if (frozenSetup.answer === 'mc') {
+    typeRow.classList.add('hidden');
+    typeHint.classList.add('hidden');
+    choiceGrid.classList.remove('hidden');
+    choiceGrid.innerHTML = currentQ.choices.map((c, i) =>
+      `<button class="choice-btn" id="choice-${i}" onclick="submitChoice(${i})">${c.html}</button>`
+    ).join('');
+  } else {
+    choiceGrid.classList.add('hidden');
+    choiceGrid.innerHTML = '';
+    typeRow.classList.remove('hidden');
+    typeHint.classList.remove('hidden');
+    typeInput.value = '';
+    typeInput.disabled = false;
+    document.getElementById('type-submit').disabled = false;
+    setTimeout(() => typeInput.focus(), 0);
+  }
+}
+
+function registerResult(ok) {
+  sessionStats.total++;
+  if (ok) {
+    sessionStats.correct++;
+    sessionStats.streak++;
+    sessionStats.bestStreak = Math.max(sessionStats.bestStreak, sessionStats.streak);
+  } else {
+    sessionStats.streak = 0;
+  }
+  document.getElementById('stat-streak').textContent = String(sessionStats.streak);
+  adjustLevelAfterAnswer(ok);
+}
+
+// A correct answer moves straight on to the next question after a short pause
+// (so the green "Correct!" can be seen); a wrong answer waits for the student
+// to read the worked solution and press Next.
+const AUTO_ADVANCE_MS = 800;
+let autoAdvanceHandle = null;
+function cancelAutoAdvance() { if (autoAdvanceHandle) { clearTimeout(autoAdvanceHandle); autoAdvanceHandle = null; } }
+
+function showFeedback(ok) {
+  const fb = document.getElementById('feedback');
+  const banner = document.getElementById('fb-banner');
+  const answerEl = document.getElementById('fb-answer');
+  const stepsEl = document.getElementById('fb-steps');
+  fb.style.display = 'block';
+  banner.className = 'fb-banner ' + (ok ? 'ok' : 'err');
+  banner.textContent = ok ? 'Correct!' : 'Not quite.';
+  answerEl.innerHTML = 'Correct answer: ' + currentQ.correct.display;
+  if (!ok && currentQ.steps && currentQ.steps.length) {
+    stepsEl.innerHTML = '<div class="fb-steps-title">Worked solution:</div>' +
+      '<ol class="fb-steps-list">' + currentQ.steps.map(s => `<li>${s}</li>`).join('') + '</ol>';
+    stepsEl.classList.remove('hidden');
+  } else {
+    stepsEl.classList.add('hidden');
+    stepsEl.innerHTML = '';
+  }
+  if (ok) {
+    document.getElementById('next-btn').style.display = 'none';
+    answerEl.innerHTML = '';
+    cancelAutoAdvance();
+    autoAdvanceHandle = setTimeout(() => {
+      autoAdvanceHandle = null;
+      if (answered && !document.getElementById('quiz-screen').classList.contains('hidden')) nextQuestion();
+    }, AUTO_ADVANCE_MS);
+  } else {
+    document.getElementById('next-btn').style.display = 'block';
+  }
+}
+
+function submitChoice(i) {
+  if (answered) return;
+  answered = true;
+  const ok = currentQ.choices[i].correct;
+  currentQ.choices.forEach((c, idx) => {
+    const btn = document.getElementById('choice-' + idx);
+    btn.disabled = true;
+    if (c.correct) btn.classList.add('ok');
+    else if (idx === i) btn.classList.add('bad');
+  });
+  registerResult(ok);
+  showFeedback(ok);
+}
+
+function submitTyped() {
+  if (answered) return;
+  const input = document.getElementById('type-input');
+  const val = input.value;
+  if (!val.trim()) return;
+  answered = true;
+  input.disabled = true;
+  document.getElementById('type-submit').disabled = true;
+  const ok = checkTypedAnswer(val, currentQ);
+  registerResult(ok);
+  showFeedback(ok);
+}
+
+document.getElementById('type-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') submitTyped();
+});
+
+function endQuiz(timeUp) {
+  cancelAutoAdvance();
+  clearTimerIfRunning();
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('hidden');
+  document.getElementById('results-title').textContent = timeUp ? "Time's Up!" : 'Quiz Complete!';
+  document.getElementById('results-sub').innerHTML = setupSummaryText().replace(/<br>/g, ' &middot; ');
+  const total = sessionStats.total;
+  const correct = sessionStats.correct;
+  const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+  document.getElementById('res-score').textContent = `${correct} / ${total} (${accuracy}%)`;
+  document.getElementById('res-beststreak').textContent = String(sessionStats.bestStreak);
+}
+
+function restartSameSetup() {
+  startQuiz();
+}
+
+function goToSetupFromResults() {
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+  stepIndex = 0;
+  renderWizard();
+}
+function goToSetupFromQuiz() {
+  cancelAutoAdvance();
+  clearTimerIfRunning();
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+  stepIndex = 0;
+  renderWizard();
+}
+
+// Introspection helper (used by the automated test harness; harmless to ship).
+function __testState() {
+  return { setup, stepIndex, frozenSetup, sessionStats, timeRemaining, timerHandle, currentQ, answered, currentLevel, topicLevels, topicRotationIndex };
+}
+
+renderWizard();
+</script>
+</body>
+</html>
